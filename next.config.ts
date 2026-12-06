@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  images: {
+    localPatterns: [
+      {
+        pathname: '/**',
+      },
+    ]
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
