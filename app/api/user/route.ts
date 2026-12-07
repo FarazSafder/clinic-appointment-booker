@@ -5,10 +5,10 @@ import bcrypt from "bcryptjs"
 
 
 
-export async function GET(request: NextRequest) {
+// export async function GET() {
 
 
-}
+// }
 
 const req = (msg: string) => z.string({ message: msg }).trim().min(1, msg);
 

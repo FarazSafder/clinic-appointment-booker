@@ -1,8 +1,7 @@
 'use client'
-import React, { ReactNode } from 'react'
-import { persistor, store } from "./store"
+import { ReactNode } from 'react'
+import { store } from "./store"
 import { Provider } from 'react-redux'
-import { PersistGate } from "redux-persist/integration/react"
 
 
 export default function StoreProvider({ children }: { children: ReactNode }) {

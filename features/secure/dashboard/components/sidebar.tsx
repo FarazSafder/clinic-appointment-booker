@@ -10,25 +10,16 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarSeparator,
-    SidebarTrigger,
     useSidebar,
 } from "@/shared/components/ui/sidebar"
 import { Calendar } from "lucide-react"
 import Image from "next/image"
-import { useState } from "react";
 import { NavUser } from "./nav-user";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 
-const data = {
-    user: {
-        name: "User",
-        email: "m@example.com",
-        avatar: "https://i.pravatar.cc/150?u=100",
-    },
-}
 export function AppSidebar() {
-    const { state, isMobile, setOpenMobile } = useSidebar();
+    const { state, isMobile } = useSidebar();
     const isCollapsed = state === 'collapsed' && !isMobile;
 
     const user = useSelector((state: RootState) => state.user);

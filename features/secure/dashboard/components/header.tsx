@@ -1,5 +1,3 @@
-import { Settings } from 'lucide-react'
-
 export function Header() {
 
     return <>

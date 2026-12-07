@@ -24,7 +24,7 @@ import {
 } from "@/shared/components/ui/sidebar"
 import { useDispatch } from "react-redux"
 import { useRouter } from "next/navigation"
-import { uselogout } from "../hooks/deshboard-hook"
+import { useLogout } from "../hooks/deshboard-hook"
 import { removeCurrentUser } from "@/store/userSlice"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -44,7 +44,7 @@ export function NavUser({
     // const currentuser = 
 
     const queryClient = useQueryClient()
-    const { mutate: userlogout, isPending } = uselogout()
+    const { mutate: userlogout, isPending } = useLogout()
 
     const cleanClientState = () => {
         dispatch(removeCurrentUser())

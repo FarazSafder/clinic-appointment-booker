@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createAppointment, getAppointmentDetails, getAppointments, getTimeSlots, updateAppointment, updateStatus } from "../services/appointments-service";
-import { Appointment, AppointmentFormData, AppointmentQueryParams, AppointmentsResponse, AppointmentStatus, TimeSlotsData, TimeSlotsResponse } from "../types/appointments-types";
+import { Appointment, AppointmentFormData, AppointmentQueryParams, AppointmentsResponse, TimeSlotsData, TimeSlotsResponse } from "../types/appointments-types";
 import { AxiosError } from "axios";
 
 

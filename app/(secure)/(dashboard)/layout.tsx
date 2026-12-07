@@ -1,7 +1,7 @@
 'use client'
 import { Header } from "@/features/secure/dashboard/components/header"
 import { AppSidebar } from "@/features/secure/dashboard/components/sidebar"
-import { SidebarProvider, SidebarTrigger } from "@/shared/components/ui/sidebar"
+import { SidebarProvider } from "@/shared/components/ui/sidebar"
 import { Spinner } from "@/shared/components/ui/spinner"
 import { RootState } from "@/store/store";
 import { useRouter } from "next/navigation";

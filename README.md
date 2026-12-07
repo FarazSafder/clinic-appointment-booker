@@ -58,6 +58,8 @@ Create a `.env` file in the project root with the following variables:
 ```env
 DATABASE_URL=your_neon_postgres_connection_string
 
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3000/api
+
 JWT_ALG=HS256
 JWT_EXPIRY=30m
 JWT_SECRET=your_access_token_secret
