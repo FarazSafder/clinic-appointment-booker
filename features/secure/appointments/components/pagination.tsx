@@ -18,16 +18,16 @@ export default function TablePagination({ totalPages, currentPage, onPageChange 
                 </PaginationItem> : ``}
 
                 <PaginationItem>
-                    <PaginationLink href={`?page=${currentPage}`} isActive>
+                    <PaginationLink href="#" isActive>
                         {currentPage}
                     </PaginationLink>
                 </PaginationItem>
                 {currentPage < totalPages ? <PaginationItem>
                     <PaginationLink href={`?page=${currentPage + 1}`} onClick={(e) => { e.preventDefault(); onPageChange(currentPage + 1) }}>{currentPage + 1}</PaginationLink>
                 </PaginationItem> : ``}
-                <PaginationItem>
+                {currentPage < totalPages - 1 && <PaginationItem>
                     <PaginationEllipsis />
-                </PaginationItem>
+                </PaginationItem>}
                 <PaginationItem className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : ''}>
                     <PaginationNext href={`?page=${currentPage + 1}`} onClick={(e) => { e.preventDefault(); onPageChange(currentPage + 1) }} />
                 </PaginationItem>

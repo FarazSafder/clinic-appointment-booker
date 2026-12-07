@@ -6,7 +6,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
 
     const page = Math.max(1, Number(searchParams.get('page')) || 1);
-    const limit = Math.max(1, Number(searchParams.get('limit')) || 10);
+    const rawLimit = parseInt(searchParams.get('limit') || '10', 10) || 10;
+    const limit = Math.min(Math.max(rawLimit, 1), 100);
 
     const status = searchParams.get('status')
     const doctor = searchParams.get('doctor')

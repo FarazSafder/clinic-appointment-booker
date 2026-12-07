@@ -17,6 +17,7 @@ import Image from "next/image"
 import { NavUser } from "./nav-user";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
+import Link from "next/link";
 
 export function AppSidebar() {
     const { state, isMobile } = useSidebar();
@@ -45,11 +46,11 @@ export function AppSidebar() {
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton
-                                    render={<a href="#" />}
+                                    render={<Link href="/appointments" />}
                                     isActive
                                 >
                                     <Calendar
-                                        className={`h-4.25 w-4.25 shrink-0 'text-slate-900' `}
+                                        className={`h-4.25 w-4.25 shrink-0`}
                                     />
                                     <span className="truncate">Appointments</span>
                                 </SidebarMenuButton>

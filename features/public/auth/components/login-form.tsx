@@ -11,8 +11,8 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion } from "framer-motion";
-import { Lock, Mail } from "lucide-react";
+import { motion } from "motion/react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useLogin, VerifyCurrentUser } from "../hooks/auth-hooks";
@@ -25,8 +25,8 @@ import { AppDispatch, RootState } from "@/store/store";
 import Image from "next/image";
 
 const loginFormSchema = z.object({
-    email: z.string().min(1, "Email is required").email("Please enter a valid email"),
-    password: z.string().trim().min(1, "Password is required"),
+    email: z.email("Please enter a valid email").trim().toLowerCase().min(1, "Email is required"),
+    password: z.string().min(1, "Password is required"),
 });
 
 type LoginFormTypes = z.infer<typeof loginFormSchema>;
@@ -39,6 +39,7 @@ export default function LoginForm() {
     const { mutate: loginUser, isPending } = useLogin();
     const { mutate: verifyCurrentUser, isPending: isVerifying } = VerifyCurrentUser();
     const [isRedirecting, setIsRedirecting] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const hasVerifiedRef = useRef(false);
 
     useEffect(() => {
@@ -191,7 +192,7 @@ export default function LoginForm() {
                                             <Input
                                                 id="email"
                                                 type="email"
-                                                placeholder="Enter Email Id"
+                                                placeholder="Email address"
                                                 aria-invalid={!!errors.email}
                                                 className="h-11 rounded-full bg-[#F2F2F2] border-transparent pl-11 pr-4 text-sm text-neutral-800 placeholder:text-neutral-400 shadow-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:bg-white"
                                                 {...register("email")}
@@ -210,12 +211,24 @@ export default function LoginForm() {
                                             <Lock className="absolute left-4 w-4 h-4 text-neutral-400 pointer-events-none" />
                                             <Input
                                                 id="password"
-                                                type="password"
+                                                type={showPassword ? "text" : "password"}
                                                 placeholder="Enter Password"
                                                 aria-invalid={!!errors.password}
-                                                className="h-11 rounded-full bg-[#F2F2F2] border-transparent pl-11 pr-4 text-sm text-neutral-800 placeholder:text-neutral-400 shadow-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:bg-white"
+                                                className="h-11 rounded-full bg-[#F2F2F2] border-transparent pl-11 pr-11 text-sm text-neutral-800 placeholder:text-neutral-400 shadow-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:bg-white"
                                                 {...register("password")}
                                             />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword((prev) => !prev)}
+                                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                                className="absolute right-4 text-neutral-400 hover:text-neutral-600 cursor-pointer"
+                                            >
+                                                {showPassword ? (
+                                                    <EyeOff className="w-4 h-4" />
+                                                ) : (
+                                                    <Eye className="w-4 h-4" />
+                                                )}
+                                            </button>
                                         </div>
                                         {errors.password && (
                                             <p className="pl-4 text-xs text-red-500">

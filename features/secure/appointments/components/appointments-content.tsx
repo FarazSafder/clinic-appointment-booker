@@ -55,6 +55,12 @@ export default function AppointmemntsTable() {
         setDate(undefined);
     };
 
+    const hasActiveFilters =
+        status !== "All" ||
+        search.trim() !== "" ||
+        doctor !== "All" ||
+        date !== undefined;
+
     return (
         <>
             <div className="flex justify-end mb-2.5 gap-2.5">
@@ -71,8 +77,8 @@ export default function AppointmemntsTable() {
                         <SearchFilter value={search} onChange={handleSearchChange} />
                         <DoctorFilters doctor={doctor} setDoctorAction={(value) => { setDoctor(value); setPage(1); }} />
                         <div>
-                            <Button variant="ghost" onClick={() => resetFilter()} className="text-sky-700! hover:bg-transparent cursor-pointer">
-                                reset
+                            <Button variant="ghost" disabled={!hasActiveFilters} onClick={() => resetFilter()} className="text-sky-700! hover:bg-transparent cursor-pointer">
+                                Reset
                             </Button>
                         </div>
                     </div>
