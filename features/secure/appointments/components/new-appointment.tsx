@@ -85,7 +85,7 @@ export function NewAppointment() {
         }
 
         appointment(app_data, {
-            onSuccess: (response) => {
+            onSuccess: () => {
                 setOpen(false)
                 toast.success('Appointment Created')
                 reset()

@@ -3,7 +3,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DoctorFilters } from "./doctor-filters";
 import { StatusFilter } from "./status-filter";
 import { Badge } from "@/shared/components/ui/badge";
-import { motion } from 'framer-motion';
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
 import { NewAppointment } from "./new-appointment";
 import { useCallback, useState } from "react";

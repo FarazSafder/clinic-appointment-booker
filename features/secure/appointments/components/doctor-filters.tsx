@@ -1,11 +1,10 @@
 "use client"
 
 import { Button } from "@/shared/components/ui/button"
-import { ButtonGroup } from "@/shared/components/ui/button-group"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu"
 
 
-import { ChevronDown, ListFilter, Stethoscope } from "lucide-react"
+import { ChevronDown, Stethoscope } from "lucide-react"
 import { doctors } from "../constants/appointment-constant"
 
 export function DoctorFilters({ doctor, setDoctorAction }: { doctor: string, setDoctorAction: (value: string) => void }) {
