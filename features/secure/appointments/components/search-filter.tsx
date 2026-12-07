@@ -6,15 +6,19 @@ import {
     InputGroupInput,
 } from "@/shared/components/ui/input-group"
 import { InputFilterProps } from "../types/appointments-types"
-import { useEffect, useState } from "react"
+import { memo, useEffect, useState } from "react"
 
-export function SearchFilter({ value, onChange, delay = 500 }: InputFilterProps) {
+export const SearchFilter = memo(function SearchFilter({ value, onChange, delay = 500 }: InputFilterProps) {
     const [text, setText] = useState(value);
-    useEffect(() => {
+    const [prevValue, setPrevValue] = useState(value);
+
+    if (value !== prevValue) {
+        setPrevValue(value);
         setText(value);
-    }, [value]);
+    }
 
     useEffect(() => {
+        if (text === value) return;
 
         if (!text) {
             onChange("");
@@ -27,7 +31,7 @@ export function SearchFilter({ value, onChange, delay = 500 }: InputFilterProps)
 
         return () => clearTimeout(timer);
 
-    }, [text, delay, onChange])
+    }, [text, value, delay, onChange])
 
     return (
         <InputGroup className="max-w-62.5">
@@ -37,4 +41,4 @@ export function SearchFilter({ value, onChange, delay = 500 }: InputFilterProps)
             </InputGroupAddon>
         </InputGroup>
     )
-}
+})
