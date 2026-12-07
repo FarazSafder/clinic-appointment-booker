@@ -20,7 +20,10 @@ export const useCreateAppointment = () => {
     const queryClient = useQueryClient();
     return useMutation<Appointment, AxiosError<{ error: string }>, AppointmentFormData>({
         mutationFn: createAppointment,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['appoint'] })
+        onSuccess: () => Promise.all([
+            queryClient.invalidateQueries({ queryKey: ["appoint"] }),
+            queryClient.invalidateQueries({ queryKey: ["doctime"] }),
+        ]),
     })
 }
 

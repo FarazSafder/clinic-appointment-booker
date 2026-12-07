@@ -33,7 +33,7 @@ const appointmentSchema = z.object({
     doctor: req("Please select a doctor"),
     date: req("Please select an appointment date").regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
     start_time: req("Please select a time slot").regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must be in 24-hour format (HH:mm)"),
-    duration: z.number({ message: "Duration is required" }).int("Duration must be a whole number").positive("Duration must be greater than 0 minutes"),
+    duration: z.number({ message: "Duration is required" }).min(15, { message: "Appointment duration must be at least 15 minutes" }).int("Duration must be a whole number").positive("Duration must be greater than 0 minutes"),
     reason: z.string().trim().max(300, "Reason must be under 300 characters").nullable(),
     status: z.enum(["Completed", "Cancelled", "Booked"], { message: "Status must be Completed or Cancelled or Booked" })
 }).partial();

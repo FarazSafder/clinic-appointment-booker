@@ -28,7 +28,7 @@ export default function TablePagination({ totalPages, currentPage, onPageChange 
                 <PaginationItem>
                     <PaginationEllipsis />
                 </PaginationItem>
-                <PaginationItem className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}>
+                <PaginationItem className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : ''}>
                     <PaginationNext href={`?page=${currentPage + 1}`} onClick={(e) => { e.preventDefault(); onPageChange(currentPage + 1) }} />
                 </PaginationItem>
             </PaginationContent>

@@ -148,7 +148,7 @@ export default function AppointmemntsTable() {
                 </div>
                 <div className="flex shrink-0 items-center justify-between border-t p-4">
 
-                    <div className="text-[rgb(91,101,119)] text-[13px]">{newappointments?.pagination.totalrecords ? `Showing ${((newappointments.pagination.currentpage ?? 1) - 1) * 10 + 1}–${((newappointments.pagination.currentpage ?? 1) - 1) * 10 + (newappointments.data?.length ?? 0)} of ${newappointments.pagination.totalrecords} appointments` : "Showing 0 of 0 appointments"}</div>
+                    <div className="text-[rgb(91,101,119)] text-[13px]">{newappointments?.pagination.totalrecords ? `Showing ${((newappointments.pagination.currentpage ?? 1) - 1) * newappointments.pagination.limit + 1}–${((newappointments.pagination.currentpage ?? 1) - 1) * newappointments.pagination.limit + (newappointments.data?.length ?? 0)} of ${newappointments.pagination.totalrecords} appointments` : "Showing 0 of 0 appointments"}</div>
 
                     <div className="flex items-center">
                         <div>

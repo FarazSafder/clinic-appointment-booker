@@ -340,13 +340,11 @@ export default function PatientDetails({ id, onClose }: PatientDetailsProps) {
                                                                 ))
                                                             ) : (
                                                                 <SelectItem value="no-slots" disabled>
-                                                                    <SelectItem value="no-slots" disabled>
-                                                                        {!date || !doctor
-                                                                            ? "Please select a doctor and date"
-                                                                            : isFetching
-                                                                                ? "Loading available slots..."
-                                                                                : "No slots available"}
-                                                                    </SelectItem>
+                                                                    {!date || !doctor
+                                                                        ? "Please select a doctor and date"
+                                                                        : isFetching
+                                                                            ? "Loading available slots..."
+                                                                            : "No slots available"}
                                                                 </SelectItem>
                                                             )}
                                                         </SelectGroup>
