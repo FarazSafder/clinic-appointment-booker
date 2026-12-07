@@ -94,7 +94,17 @@ export default function AppointmemntsTable() {
                             </TableHeader>
                             <TableBody>
 
-                                {error && <TableRow><TableCell colSpan={5} className="h-48 text-center align-middle"><p>{error.response?.statusText}</p></TableCell></TableRow>}
+                                {error && (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="h-48 text-center align-middle text-destructive">
+                                            <p>
+                                                {(error.response?.data as { error?: string; message?: string })?.error
+                                                    || error.message
+                                                    || "Failed to load appointments."}
+                                            </p>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
                                 {newappointments?.data.map((app) => (
                                     <TableRow key={app.id}>
                                         <TableCell className="font-medium">

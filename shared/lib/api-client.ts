@@ -1,5 +1,5 @@
 
-import { store } from '@/store/store';
+import { persistor, store } from '@/store/store';
 import { currentUser, removeCurrentUser } from '@/store/userSlice';
 import axios, { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
@@ -67,6 +67,7 @@ apiClient.interceptors.response.use(
                 return apiClient(originalRequest);
             } catch (refreshError) {
                 store.dispatch(removeCurrentUser());
+                await persistor.flush();
                 if (typeof window !== 'undefined' && window.location.pathname !== '/') {
                     window.location.href = '/';
                 }

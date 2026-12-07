@@ -63,8 +63,8 @@ export async function POST(request: NextRequest) {
 
         response.cookies.set("refresh_token", refresh, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
+            secure: true,
             path: "/",
             maxAge: 60 * 60 * 24 * (Number(process.env.JWT_REFRESH_EXPIRY?.slice(0, -1)) || 7),
         });
