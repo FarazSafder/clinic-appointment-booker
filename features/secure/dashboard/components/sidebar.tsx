@@ -12,7 +12,7 @@ import {
     SidebarSeparator,
     useSidebar,
 } from "@/shared/components/ui/sidebar"
-import { Calendar, UserCog } from "lucide-react"
+import { Calendar, UserCog, Users } from "lucide-react"
 import Image from "next/image"
 import { NavUser } from "./nav-user";
 import { useSelector } from "react-redux";
@@ -71,6 +71,19 @@ export function AppSidebar() {
                                         className={`h-4.25 w-4.25 shrink-0`}
                                     />
                                     <span className="truncate">Staff</span>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    render={<Link href="/patient" />}
+                                    isActive={isRouteActive("/patient")}
+                                >
+                                    <Users
+                                        className={`h-4.25 w-4.25 shrink-0`}
+                                    />
+                                    <span className="truncate">Patient</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         </SidebarMenu>
