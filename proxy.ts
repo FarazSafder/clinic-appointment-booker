@@ -1,7 +1,7 @@
 import { jwtVerify } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 
-const publicApis = ["/api/auth", "/api/auth/refresh"];
+const publicApis = ["/api/auth", "/api/auth/refresh", "/api/staff"];
 const publicWebpages = ["/"];
 
 const secret = new TextEncoder().encode(

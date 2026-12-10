@@ -5,10 +5,15 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from "@/shared/components/ui/input-group"
-import { InputFilterProps } from "../types/appointments-types"
 import { memo, useEffect, useState } from "react"
 
-export const SearchFilter = memo(function SearchFilter({ value, onChange, delay = 500 }: InputFilterProps) {
+interface SearchFilterProps {
+    value: string
+    onChange: (value: string) => void;
+    delay?: number
+}
+
+export const SearchFilter = memo(function SearchFilter({ value, onChange, delay = 500 }: SearchFilterProps) {
     const [text, setText] = useState(value);
     const [prevValue, setPrevValue] = useState(value);
 

@@ -6,12 +6,6 @@ export interface StatusFilterProps {
     // data: Appointment[]
 }
 
-export interface InputFilterProps {
-    value: string
-    onChange: (value: string) => void;
-    delay?: number
-}
-
 export interface DateFilterProps {
     date: Date | undefined;
     setDateAction: (value: Date | undefined) => void

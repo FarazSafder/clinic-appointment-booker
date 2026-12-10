@@ -7,18 +7,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avat
 import { NewAppointment } from "./new-appointment";
 import { useCallback, useState } from "react";
 import { Status } from "../types/appointments-types";
-import { SearchFilter } from "./search-filter";
 import { useAppointments } from "../hooks/use-appointments";
 import { convertTo12Hour } from "../services/convert-time";
 import { Button } from "@/shared/components/ui/button";
 import PatientDetails from "./patient-details";
 import { cn } from "cn";
-import TablePagination from "./pagination";
+import TablePagination from "../../../../shared/components/custom/pagination";
 import { format } from "date-fns";
 import { DateFilter } from "./date-filter";
 import { AppointmentsSkeleton } from "./appointments-skeleton";
 import { Field, FieldLabel } from "@/shared/components/ui/field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
+import { SearchFilter } from "@/shared/components/custom/search-filter";
 
 
 

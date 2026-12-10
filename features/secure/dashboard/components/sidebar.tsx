@@ -12,16 +12,21 @@ import {
     SidebarSeparator,
     useSidebar,
 } from "@/shared/components/ui/sidebar"
-import { Calendar } from "lucide-react"
+import { Calendar, UserCog } from "lucide-react"
 import Image from "next/image"
 import { NavUser } from "./nav-user";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function AppSidebar() {
+    const pathname = usePathname();
     const { state, isMobile } = useSidebar();
     const isCollapsed = state === 'collapsed' && !isMobile;
+
+    const isRouteActive = (href: string) =>
+        pathname === href || pathname.startsWith(`${href}/`);
 
     const user = useSelector((state: RootState) => state.user);
 
@@ -47,12 +52,25 @@ export function AppSidebar() {
                             <SidebarMenuItem>
                                 <SidebarMenuButton
                                     render={<Link href="/appointments" />}
-                                    isActive
+                                    isActive={isRouteActive("/appointments")}
                                 >
                                     <Calendar
                                         className={`h-4.25 w-4.25 shrink-0`}
                                     />
                                     <span className="truncate">Appointments</span>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        </SidebarMenu>
+                        <SidebarMenu>
+                            <SidebarMenuItem>
+                                <SidebarMenuButton
+                                    render={<Link href="/staff" />}
+                                    isActive={isRouteActive("/staff")}
+                                >
+                                    <UserCog
+                                        className={`h-4.25 w-4.25 shrink-0`}
+                                    />
+                                    <span className="truncate">Staff</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>
                         </SidebarMenu>
