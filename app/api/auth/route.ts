@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
         const logindetails = userloginSchame.safeParse(body)
 
         if (!logindetails.success) {
-            return NextResponse.json({ error: "Validation failed", deatils: logindetails.error.flatten().fieldErrors }, { status: 400 })
+            return NextResponse.json({ error: "Validation failed", details: logindetails.error.flatten().fieldErrors }, { status: 400 })
         }
 
         const [finduser] = (await sql`SELECT * from staff WHERE email=${logindetails.data.email}`) as finduserSchama[]

@@ -19,11 +19,17 @@ import { useDeleteStaff, useGetStaff } from "../hooks/staff-hook";
 import { StaffMember, StaffRole } from "../types/staff-types";
 import { useCallback, useState } from "react";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
-import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
-import TablePagination from "@/shared/components/custom/pagination";
+import { StatusFilter, StatusFilterOption } from "@/shared/components/custom/status-filter";
+import { TableFooter } from "@/shared/components/custom/table-footer";
 import { toast } from "react-toastify";
 
+
+const ROLE_FILTERS: StatusFilterOption<"All" | StaffRole>[] = [
+    { label: "All", value: "All" },
+    { label: "Admin", value: "Admin" },
+    { label: "Practitioner", value: "Practitioner" },
+    { label: "Frontdesk", value: "Frontdesk" },
+];
 
 const ROLE_STYLES: Record<StaffRole, string> = {
     Admin: "bg-[rgb(253,233,233)] hover:bg-[rgb(253,233,233)]/80 text-[rgb(163,32,32)]",
@@ -42,14 +48,24 @@ export default function StaffContent() {
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
 
     const [page, setPage] = useState(1);
+    const [role, setRole] = useState<"All" | StaffRole>("All");
     const [search, setSearch] = useState("");
     const [rowsperpage, setRowsperpage] = useState(10)
 
     const { data: staff, isLoading, isError } = useGetStaff({
         page,
+        role: role !== "All" ? role : undefined,
         search: search.trim() || undefined,
         limit: rowsperpage
     })
+
+    const hasActiveFilters = role !== "All" || search.trim() !== "";
+
+    const resetFilter = () => {
+        setPage(1);
+        setRole("All");
+        setSearch("");
+    };
 
 
     const handleSearchChange = useCallback((value: string) => {
@@ -77,19 +93,26 @@ export default function StaffContent() {
 
     return (
         <>
-            <div className="flex justify-end mb-2.5 gap-2.5">
-                <NewStaff />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff</h1>
+                    <p className="text-sm text-slate-500">Manage clinic staff members, roles, and access</p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                    <NewStaff />
+                </div>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col rounded-xl border shadow">
+            <div className="flex min-h-0 flex-1 flex-col rounded-xl border bg-white shadow">
                 <div className="flex items-center gap-2.5 justify-between p-4">
                     <div className="flex gap-1.5">
+                        <StatusFilter value={role} options={ROLE_FILTERS} onChange={(value) => { setRole(value); setPage(1); }} />
                     </div>
                     <div className="flex items-center gap-2.5">
                         <div>
                             <SearchFilter value={search} onChange={handleSearchChange} />
                         </div>
                         <div>
-                            <Button variant="ghost" className="text-sky-700! hover:bg-transparent cursor-pointer">
+                            <Button variant="ghost" disabled={!hasActiveFilters} onClick={resetFilter} className="text-sky-700! hover:bg-transparent cursor-pointer">
                                 Reset
                             </Button>
                         </div>
@@ -221,38 +244,16 @@ export default function StaffContent() {
                         </Table>
                     )}
                 </div>
-                <div className="flex shrink-0 items-center justify-between border-t p-4">
-                    <div className="text-[rgb(91,101,119)] text-[13px]">
-                        {staff?.pagination.totalrecords
-                            ? `Showing ${(staff.pagination.currentpage - 1) * staff.pagination.limit + 1}–${(staff.pagination.currentpage - 1) * staff.pagination.limit + staff.data.length} of ${staff.pagination.totalrecords} staff members`
-                            : "Showing 0 of 0 staff members"}
-                    </div>
-                    <div className="flex items-center">
-                        <div>
-                            <Field orientation="horizontal" className="w-fit min-w-50">
-                                <FieldLabel htmlFor="select-rows-per-page">Rows per page</FieldLabel>
-                                <Select value={String(rowsperpage)}
-                                    onValueChange={(value) => {
-                                        setRowsperpage(Number(value));
-                                        setPage(1);
-                                    }}>
-                                    <SelectTrigger className="w-20" id="select-rows-per-page">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent align="start">
-                                        <SelectGroup>
-                                            <SelectItem value="10">10</SelectItem>
-                                            <SelectItem value="25">25</SelectItem>
-                                            <SelectItem value="50">50</SelectItem>
-                                            <SelectItem value="100">100</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </Field>
-                        </div>
-                        <TablePagination totalPages={staff?.pagination.totalpages ?? 1} currentPage={page} onPageChange={setPage} />
-                    </div>
-                </div>
+                <TableFooter
+                    currentPage={page}
+                    totalPages={staff?.pagination.totalpages}
+                    totalRecords={staff?.pagination.totalrecords}
+                    currentCount={staff?.data.length}
+                    rowsPerPage={rowsperpage}
+                    itemLabel="staff members"
+                    onPageChange={setPage}
+                    onRowsPerPageChange={setRowsperpage}
+                />
             </div>
             <EditStaff staff={editingStaff} onClose={() => setEditingStaff(null)} />
         </>

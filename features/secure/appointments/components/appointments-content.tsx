@@ -1,7 +1,8 @@
 'use client'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { DoctorFilters } from "./doctor-filters";
-import { StatusFilter } from "./status-filter";
+import { StatusFilter } from "@/shared/components/custom/status-filter";
+import { statusFilters } from "../constants/appointment-constant";
 import { Badge } from "@/shared/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
 import { NewAppointment } from "./new-appointment";
@@ -12,13 +13,11 @@ import { convertTo12Hour } from "../services/convert-time";
 import { Button } from "@/shared/components/ui/button";
 import PatientDetails from "./patient-details";
 import { cn } from "cn";
-import TablePagination from "../../../../shared/components/custom/pagination";
 import { format } from "date-fns";
 import { DateFilter } from "./date-filter";
 import { AppointmentsSkeleton } from "./appointments-skeleton";
-import { Field, FieldLabel } from "@/shared/components/ui/field";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
+import { TableFooter } from "@/shared/components/custom/table-footer";
 
 
 
@@ -63,15 +62,21 @@ export default function AppointmemntsTable() {
 
     return (
         <>
-            <div className="flex justify-end mb-2.5 gap-2.5">
-                <DateFilter date={date} setDateAction={(value) => { setDate(value); setPage(1); }} />
-                <NewAppointment />
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Appointments</h1>
+                    <p className="text-sm text-slate-500">Manage clinic visits, scheduling, and status</p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                    <DateFilter date={date} setDateAction={(value) => { setDate(value); setPage(1); }} />
+                    <NewAppointment />
+                </div>
             </div>
-            <div className="flex min-h-0 flex-1 flex-col rounded-xl border shadow">
+            <div className="flex min-h-0 flex-1 flex-col rounded-xl border bg-white shadow">
 
                 <div className="flex items-center gap-2.5 justify-between p-4">
                     <div className="flex gap-1.5">
-                        <StatusFilter value={status} onChange={(value) => { setStatus(value); setPage(1); }} />
+                        <StatusFilter value={status} options={statusFilters} onChange={(value) => { setStatus(value); setPage(1); }} />
                     </div>
                     <div className="flex items-center gap-2.5">
                         <SearchFilter value={search} onChange={handleSearchChange} />
@@ -162,36 +167,16 @@ export default function AppointmemntsTable() {
                         </Table>
                     )}
                 </div>
-                <div className="flex shrink-0 items-center justify-between border-t p-4">
-
-                    <div className="text-[rgb(91,101,119)] text-[13px]">{newappointments?.pagination.totalrecords ? `Showing ${((newappointments.pagination.currentpage ?? 1) - 1) * newappointments.pagination.limit + 1}–${((newappointments.pagination.currentpage ?? 1) - 1) * newappointments.pagination.limit + (newappointments.data?.length ?? 0)} of ${newappointments.pagination.totalrecords} appointments` : "Showing 0 of 0 appointments"}</div>
-
-                    <div className="flex items-center">
-                        <div>
-                            <Field orientation="horizontal" className="w-fit min-w-50">
-                                <FieldLabel htmlFor="select-rows-per-page">Rows per page</FieldLabel>
-                                <Select value={String(rowsperpage)}
-                                    onValueChange={(value) => {
-                                        setRowsperpage(Number(value));
-                                        setPage(1);
-                                    }}>
-                                    <SelectTrigger className="w-20" id="select-rows-per-page">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent align="start">
-                                        <SelectGroup>
-                                            <SelectItem value="10">10</SelectItem>
-                                            <SelectItem value="25">25</SelectItem>
-                                            <SelectItem value="50">50</SelectItem>
-                                            <SelectItem value="100">100</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </Field>
-                        </div>
-                        <TablePagination totalPages={newappointments?.pagination.totalpages ?? 1} currentPage={page} onPageChange={setPage} />
-                    </div>
-                </div>
+                <TableFooter
+                    currentPage={page}
+                    totalPages={newappointments?.pagination.totalpages}
+                    totalRecords={newappointments?.pagination.totalrecords}
+                    currentCount={newappointments?.data.length}
+                    rowsPerPage={rowsperpage}
+                    itemLabel="appointments"
+                    onPageChange={setPage}
+                    onRowsPerPageChange={setRowsperpage}
+                />
             </div>
             <PatientDetails
                 id={selectedId}

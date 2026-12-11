@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
         const limit = Math.min(Math.max(rawLimit, 1), 100);
 
         const search = searchParams.get('search')?.trim()
+        const role = searchParams.get('role')?.trim()
 
         const conditions: string[] = ['s.delete_at IS NULL']
         const values: unknown[] = []
@@ -20,6 +21,13 @@ export async function GET(request: NextRequest) {
             values.push(`%${search}%`)
             conditions.push(
                 `(CONCAT_WS(' ', s.first_name, s.middle_name, s.last_name) ILIKE $${values.length} OR s.email ILIKE $${values.length} OR s.phone ILIKE $${values.length})`
+            )
+        }
+
+        if (role && role !== 'All') {
+            values.push(role)
+            conditions.push(
+                `EXISTS (SELECT 1 FROM staff_roles sr2 JOIN roles r2 ON r2.id = sr2.role_id WHERE sr2.staff_id = s.id AND r2.name = $${values.length})`
             )
         }
 
@@ -103,7 +111,7 @@ export async function POST(request: NextRequest) {
         const user = userSchema.safeParse(body)
 
         if (!user.success) {
-            return NextResponse.json({ error: "Validation failed", deatils: user.error.flatten().fieldErrors }, { status: 400 })
+            return NextResponse.json({ error: "Validation failed", details: user.error.flatten().fieldErrors }, { status: 400 })
         }
 
         const uniqueRoles = Array.from(new Set(user.data.roles))

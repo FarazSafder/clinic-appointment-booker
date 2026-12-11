@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
         const appdata = appointmentSchema.safeParse(body)
 
         if (!appdata.success) {
-            return NextResponse.json({ error: "Validation failed", deatils: appdata.error.flatten().fieldErrors }, { status: 400 })
+            return NextResponse.json({ error: "Validation failed", details: appdata.error.flatten().fieldErrors }, { status: 400 })
         }
 
         const { date, start_time, duration, doctor, patient_name, patient_phone, reason } = appdata.data

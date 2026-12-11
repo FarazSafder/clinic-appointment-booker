@@ -56,4 +56,5 @@ export interface StaffQueryParams {
     page?: number;
     limit?: number;
     search?: string;
+    role?: string;
 }

@@ -32,9 +32,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return (
         <SidebarProvider>
             <AppSidebar />
-            <main className="flex h-screen min-h-0 w-full flex-1 flex-col p-4 bg-[#f8fafb]">
-                <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-white p-4 shadow">
-                    <Header />
+            <main className="flex h-screen min-h-0 w-full flex-1 flex-col bg-[#f8fafb]">
+                <Header />
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-6">
                     {children}
                 </div>
             </main>

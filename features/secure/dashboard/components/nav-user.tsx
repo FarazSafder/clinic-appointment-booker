@@ -36,6 +36,7 @@ export function NavUser({
         middle_name: string | null
         last_name: string
         email: string
+        role?: string
         avatar: string
     }
 }) {
@@ -61,25 +62,38 @@ export function NavUser({
         })
     }
 
+    const fullName = [user.first_name, user.middle_name, user.last_name].filter(Boolean).join(" ") || "User"
+    const initial = (user.first_name?.[0] || user.email?.[0] || "U").toUpperCase()
+
     return (
-        <SidebarMenu className="mb-2">
+        <SidebarMenu>
             <SidebarMenuItem>
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         render={
                             <SidebarMenuButton
                                 size="lg"
-                                className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                                className="h-auto rounded-xl px-2 py-2 hover:bg-slate-100/80 data-[state=open]:bg-slate-100 cursor-pointer"
                             >
-                                <Avatar className="h-8 w-8 rounded-lg">
-                                    <AvatarImage src={user.avatar} alt={user.first_name} />
-                                    <AvatarFallback className="rounded-lg">U</AvatarFallback>
+                                <Avatar className="size-9 shrink-0 rounded-full">
+                                    <AvatarFallback className="rounded-full bg-slate-200/80 text-sm font-semibold text-slate-700">
+                                        {initial}
+                                    </AvatarFallback>
                                 </Avatar>
-                                <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-medium">{user.first_name}</span>
-                                    <span className="truncate text-xs">{user.email}</span>
+                                <div className="grid flex-1 text-left leading-tight">
+                                    <span className="truncate text-sm font-semibold text-slate-900">
+                                        {fullName}
+                                    </span>
+                                    {user.role && (
+                                        <span className="truncate text-xs text-slate-500">
+                                            {user.role}
+                                        </span>
+                                    )}
+                                    <span className="truncate text-xs text-slate-500">
+                                        {user.email}
+                                    </span>
                                 </div>
-                                <ChevronsUpDown className="ml-auto size-4" />
+                                <ChevronsUpDown className="ml-auto size-4 shrink-0 text-slate-400" />
                             </SidebarMenuButton>
                         }
                     />

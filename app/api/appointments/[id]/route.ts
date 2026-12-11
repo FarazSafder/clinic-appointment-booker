@@ -52,7 +52,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         const newdata = appointmentSchema.safeParse(body)
 
         if (!newdata.success) {
-            return NextResponse.json({ error: "Validation failed", deatils: newdata.error.flatten().fieldErrors }, { status: 400 })
+            return NextResponse.json({ error: "Validation failed", details: newdata.error.flatten().fieldErrors }, { status: 400 })
         }
 
         // if (['Completed', 'Cancelled'].includes(appointment.status)) {

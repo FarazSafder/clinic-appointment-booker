@@ -25,6 +25,8 @@ import { BasicInfoStep } from "./steps/basic-info-step"
 import { ContactStep } from "./steps/contact-step"
 import { AddressStep } from "./steps/address-step"
 import { MedicalInfoStep } from "./steps/medical-info-step"
+import { useCreatePatient } from "../hooks/patient-hooks"
+import { toast } from "react-toastify"
 
 export function NewPatient() {
     const [open, setOpen] = useState(false)
@@ -83,14 +85,25 @@ export function NewPatient() {
         }
     }
 
+    const { mutate: addPatient, isPending } = useCreatePatient()
+
     const handleCreate = (data: PatientFormValues) => {
         const payload = {
             ...data,
-            dob: format(data.dob, "yyyy-MM-dd"),
-            deceasedDateTime: data.deceased ? data.deceasedDateTime || null : null,
+            birth_date: format(data.dob, "yyyy-MM-dd"),
+            deceasedDateTime: data.deceased ? data.deceasedDateTime || undefined : undefined,
         }
-        console.log("New patient payload:", payload)
-        handleClose()
+
+        addPatient(payload, {
+            onSuccess: () => {
+                toast.success("Patient Created")
+                handleClose()
+
+            },
+            onError: (error) => {
+                toast.error(error)
+            }
+        })
     }
 
     return (
@@ -241,7 +254,7 @@ export function NewPatient() {
                                     type="submit"
                                     className="rounded-lg bg-sky-700 text-white shadow-sm hover:bg-sky-800 cursor-pointer"
                                 >
-                                    Create patient
+                                    {isPending ? 'Creating...' : "Create patient"}
                                 </Button>
                             )}
                         </DialogFooter>
