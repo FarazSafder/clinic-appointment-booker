@@ -274,7 +274,7 @@ export function NewAppointment() {
                                                                     {formatName(selectedPatient)}
                                                                 </span>
                                                                 <span className="text-xs text-slate-500">
-                                                                    {selectedPatient.mrn} · {selectedPatient.phone}
+                                                                    {selectedPatient.mrn}
                                                                 </span>
                                                             </div>
                                                         </div>
@@ -345,7 +345,7 @@ export function NewAppointment() {
                                                                         {formatName(patient)}
                                                                     </span>
                                                                     <span className="text-xs text-slate-500 truncate">
-                                                                        {patient.mrn} · {patient.phone}
+                                                                        {patient.mrn}
                                                                     </span>
                                                                 </div>
                                                                 {isSelected && <Check className="size-4 shrink-0 text-sky-700" />}
@@ -366,7 +366,7 @@ export function NewAppointment() {
                                 {/* Find Doctor */}
                                 <Field className="sm:col-span-2">
                                     <label className="text-sm font-medium text-slate-700" htmlFor="find-doctor">
-                                        Doctor <span className="text-red-500" aria-hidden="true">*</span>
+                                        Practitioner <span className="text-red-500" aria-hidden="true">*</span>
                                     </label>
                                     <Popover open={doctorPopoverOpen} onOpenChange={setDoctorPopoverOpen}>
                                         <PopoverTrigger
@@ -394,7 +394,7 @@ export function NewAppointment() {
                                                             </div>
                                                         </div>
                                                     ) : (
-                                                        <span className="text-slate-400">Search doctor by name or email...</span>
+                                                        <span className="text-slate-400">Search practitioner by name or email...</span>
                                                     )}
                                                     <div className="flex items-center gap-1 shrink-0">
                                                         {selectedDoctor && (
@@ -436,7 +436,7 @@ export function NewAppointment() {
                                             </div>
                                             <div className="max-h-52 overflow-y-auto flex flex-col gap-0.5">
                                                 {isFetchingDoctors ? (
-                                                    <p className="py-4 text-center text-xs text-slate-500">Searching doctors...</p>
+                                                    <p className="py-4 text-center text-xs text-slate-500">Searching practitioners...</p>
                                                 ) : (doctorsData?.data?.length ?? 0) > 0 ? (
                                                     doctorsData?.data.map((member) => {
                                                         const isSelected = selectedDoctor?.id === member.id
@@ -461,7 +461,7 @@ export function NewAppointment() {
                                                                     </span>
                                                                     <span className="text-xs text-slate-500 truncate">
                                                                         {member.email}
-                                                                        {member.phone ? ` · ${member.phone}` : ""}
+                                                                        {/* {member.phone ? ` · ${member.phone}` : ""} */}
                                                                     </span>
                                                                 </div>
                                                                 {isSelected && <Check className="size-4 shrink-0 text-sky-700" />}

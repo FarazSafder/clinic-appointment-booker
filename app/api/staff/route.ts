@@ -13,9 +13,16 @@ export async function GET(request: NextRequest) {
 
         const search = searchParams.get('search')?.trim()
         const role = searchParams.get('role')?.trim()
+        const isActiveParam = searchParams.get('is_active')?.trim().toLowerCase()
 
         const conditions: string[] = ['s.delete_at IS NULL']
         const values: unknown[] = []
+
+        if (isActiveParam === 'false') {
+            conditions.push('s.is_active = false')
+        } else if (isActiveParam !== 'all') {
+            conditions.push('s.is_active = true')
+        }
 
         if (search) {
             values.push(`%${search}%`)

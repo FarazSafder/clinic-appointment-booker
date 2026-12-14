@@ -18,7 +18,7 @@ export const useGetPatient = (params: PatientQueryParams = { page: 1 }) => {
 export const useCreatePatient = () => {
     const queryClient = useQueryClient()
 
-    return useMutation<PatientResponse, AxiosError, PatientPayload>({
+    return useMutation<PatientResponse, AxiosError<{ error: string }>, PatientPayload>({
         mutationFn: createpatient,
         retry: false,
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ["patient"] })

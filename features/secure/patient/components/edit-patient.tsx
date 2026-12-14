@@ -151,7 +151,7 @@ export function EditPatient({ patient, onClose }: EditPatientProps) {
             country: data.country,
             marital_status: data.marital_status ?? null,
             deceased: data.deceased,
-            deceasedDateTime: data.deceased ? data.deceasedDateTime || null : null,
+            deceasedDateTime: data.deceased ? data.deceasedDateTime || undefined : undefined,
         }
 
         updatePatient(

@@ -278,11 +278,11 @@ export default function PatientDetails({ id, onClose }: PatientDetailsProps) {
                                                     <span className="text-sm font-medium text-slate-900 truncate">
                                                         {patient.patient_name}
                                                     </span>
-                                                    {patient.patient_phone && (
+                                                    {/* {patient.patient_phone && (
                                                         <span className="text-xs text-slate-500">
                                                             {patient.patient_phone}
                                                         </span>
-                                                    )}
+                                                    )} */}
                                                 </div>
                                             </div>
                                             <Lock className="size-3.5 shrink-0 text-slate-400" aria-label="Patient cannot be changed" />

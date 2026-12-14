@@ -21,6 +21,7 @@ interface finduserSchama {
     created_at: Date
     updated_at: Date
     delete_at: Date
+    version_id: number
 }
 
 export async function POST(request: NextRequest) {
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Your account has been deactivated. Please contact an administrator." }, { status: 403 });
         }
 
-        const { password_hash, created_at, updated_at, delete_at, ...userWithoutPassword } = finduser
+        const { password_hash, created_at, updated_at, delete_at, version_id, ...userWithoutPassword } = finduser
 
         const token = await access_token(userWithoutPassword)
 

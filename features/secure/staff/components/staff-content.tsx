@@ -15,8 +15,9 @@ import { MoreHorizontal, Pencil, Trash2, UserCheck, UserX } from "lucide-react";
 import { NewStaff } from "./new-staff";
 import { EditStaff } from "./edit-staff";
 import { StaffSkeleton } from "./staff-skeleton";
-import { useDeleteStaff, useGetStaff } from "../hooks/staff-hook";
-import { StaffMember, StaffRole } from "../types/staff-types";
+import { StaffStatusFilter } from "./staff-status-filter";
+import { useDeleteStaff, useGetStaff, useUpdateStaff } from "../hooks/staff-hook";
+import { StaffActiveStatus, StaffMember, StaffRole } from "../types/staff-types";
 import { useCallback, useState } from "react";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
 import { StatusFilter, StatusFilterOption } from "@/shared/components/custom/status-filter";
@@ -49,21 +50,24 @@ export default function StaffContent() {
 
     const [page, setPage] = useState(1);
     const [role, setRole] = useState<"All" | StaffRole>("All");
+    const [activeStatus, setActiveStatus] = useState<StaffActiveStatus>("active");
     const [search, setSearch] = useState("");
     const [rowsperpage, setRowsperpage] = useState(10)
 
     const { data: staff, isLoading, isError } = useGetStaff({
         page,
         role: role !== "All" ? role : undefined,
+        is_active: activeStatus === "active" ? "true" : activeStatus === "inactive" ? "false" : "all",
         search: search.trim() || undefined,
         limit: rowsperpage
     })
 
-    const hasActiveFilters = role !== "All" || search.trim() !== "";
+    const hasActiveFilters = role !== "All" || search.trim() !== "" || activeStatus !== "active";
 
     const resetFilter = () => {
         setPage(1);
         setRole("All");
+        setActiveStatus("active");
         setSearch("");
     };
 
@@ -75,6 +79,26 @@ export default function StaffContent() {
 
 
     const { mutate: deleteStaff, isPending: isDeleting } = useDeleteStaff();
+    const { mutate: updateStaff, isPending: isUpdating } = useUpdateStaff();
+
+    const handleToggleActive = (member: StaffMember) => {
+        const nextActive = !member.is_active;
+        updateStaff(
+            { id: member.id, payload: { is_active: nextActive } },
+            {
+                onSuccess: () => {
+                    toast.success(nextActive ? "Staff member activated" : "Staff member deactivated");
+                },
+                onError: (error) => {
+                    const message =
+                        error.response?.data?.error ||
+                        error.message ||
+                        `Failed to ${nextActive ? "activate" : "deactivate"} staff member`;
+                    toast.error(message);
+                },
+            }
+        );
+    };
 
     const handleDelete = (id: number) => {
         deleteStaff({ id }, {
@@ -111,6 +135,13 @@ export default function StaffContent() {
                         <div>
                             <SearchFilter value={search} onChange={handleSearchChange} />
                         </div>
+                        <StaffStatusFilter
+                            status={activeStatus}
+                            setStatusAction={(value) => {
+                                setActiveStatus(value);
+                                setPage(1);
+                            }}
+                        />
                         <div>
                             <Button variant="ghost" disabled={!hasActiveFilters} onClick={resetFilter} className="text-sky-700! hover:bg-transparent cursor-pointer">
                                 Reset
@@ -153,9 +184,9 @@ export default function StaffContent() {
                                                     </Avatar>
                                                     <div className="flex flex-col gap-0.5">
                                                         <span>{fullName}</span>
-                                                        {/* <span className={cn("text-xs", member.is_active ? "text-emerald-600" : "text-gray-400")}>
-                                                        {member.is_active ? "Active" : "Inactive"}
-                                                    </span> */}
+                                                        <span className={cn("text-xs", member.is_active ? "text-emerald-600" : "text-gray-400")}>
+                                                            {/* {member.is_active ? "Active" : "Inactive"} */}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </TableCell>
@@ -209,7 +240,11 @@ export default function StaffContent() {
                                                             <Pencil className="h-4 w-4" />
                                                             Edit
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem className="cursor-pointer">
+                                                        <DropdownMenuItem
+                                                            className="cursor-pointer"
+                                                            disabled={isUpdating}
+                                                            onClick={() => handleToggleActive(member)}
+                                                        >
                                                             {member.is_active ? (
                                                                 <>
                                                                     <UserX className="h-4 w-4" />
@@ -223,7 +258,7 @@ export default function StaffContent() {
                                                             )}
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
-                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer" onClick={() => handleDelete(member.id)}>
+                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer" disabled={isDeleting} onClick={() => handleDelete(member.id)}>
                                                             <Trash2 className="h-4 w-4" />
                                                             Delete
                                                         </DropdownMenuItem>

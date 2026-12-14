@@ -28,7 +28,7 @@ export function StatusFilter<T extends string>({
             onValueChange={(nextValue) => onChange(nextValue as T)}
             className={cn("w-fit", className)}
         >
-            <TabsList className="group-data-horizontal/tabs:h-11 bg-slate-100/90 p-1">
+            <TabsList className="group-data-horizontal/tabs:h-9 bg-slate-100/90 p-1">
                 {options.map((item) => (
                     <TabsTrigger
                         key={item.value}

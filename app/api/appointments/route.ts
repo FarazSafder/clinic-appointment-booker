@@ -264,7 +264,7 @@ export async function POST(request: NextRequest) {
             { status: 201 }
         );
     } catch (error) {
-        console.log(error)
+
         if ((error as { code?: string })?.code === "23P01") {
             return NextResponse.json(
                 { error: "This time slot was just booked by another user. Please choose another slot." },

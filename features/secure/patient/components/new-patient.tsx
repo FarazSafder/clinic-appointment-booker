@@ -101,7 +101,12 @@ export function NewPatient() {
 
             },
             onError: (error) => {
-                toast.error(error)
+                const errData = error.response?.data
+                const message =
+                    (typeof errData?.error === "string" ? errData.error : errData?.error?.[0]) ||
+                    error.message ||
+                    "Failed to update patient"
+                toast.error(message)
             }
         })
     }

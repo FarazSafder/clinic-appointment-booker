@@ -48,7 +48,11 @@ export interface StaffPayload {
 //     password?: string;
 // }
 
-export type UpdateStaffPayload = Partial<Omit<StaffPayload, "confirm_Password">>
+export type StaffActiveStatus = "active" | "inactive" | "all";
+
+export type UpdateStaffPayload = Partial<Omit<StaffPayload, "confirm_Password">> & {
+    is_active?: boolean;
+};
 
 
 
@@ -57,4 +61,5 @@ export interface StaffQueryParams {
     limit?: number;
     search?: string;
     role?: string;
+    is_active?: "true" | "false" | "all";
 }
