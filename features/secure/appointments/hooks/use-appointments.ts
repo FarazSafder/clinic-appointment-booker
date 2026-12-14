@@ -60,12 +60,13 @@ export const useUpdateAppointment = () => {
 };
 
 
-export const useGetAppointmentsTime = ({ doc, date }: TimeSlotsData) => {
+export const useGetAppointmentsTime = ({ doctor_id, doc, date }: TimeSlotsData) => {
+    const doctorKey = doctor_id ?? doc;
     return useQuery<TimeSlotsResponse, AxiosError>({
-        queryKey: ["doctime", doc, date],
-        queryFn: () => getTimeSlots({ doc, date }),
+        queryKey: ["doctime", doctorKey, date],
+        queryFn: () => getTimeSlots({ doctor_id, doc, date }),
         refetchOnWindowFocus: false,
-        enabled: Boolean(doc && date)
+        enabled: Boolean(doctorKey && date)
     })
 }
 

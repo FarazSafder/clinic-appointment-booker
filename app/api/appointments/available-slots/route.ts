@@ -1,7 +1,6 @@
 import { sql } from "@/shared/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
-
 function parseLocalDate(dateStr: string): Date | null {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
     if (!match) return null;
@@ -22,64 +21,79 @@ function parseLocalDate(dateStr: string): Date | null {
     return date;
 }
 
-function combineDateAndTime(baseDate: Date, timeStr: string): Date {
-    const [hours = 0, minutes = 0] = timeStr.split(':').map(Number);
-    return new Date(
-        baseDate.getFullYear(),
-        baseDate.getMonth(),
-        baseDate.getDate(),
-        hours,
-        minutes,
-        0,
-        0
-    );
-}
+function formatKarachiTime(date: Date): string {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Karachi",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+    }).formatToParts(date);
 
-function formatTime(date: Date): string {
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${hours}:${minutes}`;
+    const hour = parts.find((p) => p.type === "hour")?.value ?? "00";
+    const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
+    return `${hour}:${minute}`;
 }
 
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = request.nextUrl;
-        const doctor = searchParams.get("doctor");
+        const doctorIdParam = searchParams.get("doctor_id") ?? searchParams.get("doctor");
         const dateStr = searchParams.get("date");
 
-        if (!doctor || !dateStr) {
+        if (!doctorIdParam || !dateStr) {
             return NextResponse.json(
-                { error: "doctor and date query params are required." },
+                { error: "doctor_id and date query params are required." },
                 { status: 400 }
             );
         }
 
+        const doctorId = Number(doctorIdParam);
+        if (!Number.isInteger(doctorId) || doctorId <= 0) {
+            return NextResponse.json(
+                { error: "doctor_id must be a valid positive integer." },
+                { status: 400 }
+            );
+        }
 
         const date = parseLocalDate(dateStr);
         if (!date) {
-            return NextResponse.json({ error: "Invalid date format. Use YYYY-MM-DD." }, { status: 400 })
+            return NextResponse.json(
+                { error: "Invalid date format. Use YYYY-MM-DD." },
+                { status: 400 }
+            );
         }
 
         if (date.getDay() === 0) {
-            return NextResponse.json({ message: "close on Sunday" })
+            return NextResponse.json({ message: "Closed on Sunday", available_slots: [] });
         }
 
-        const SLOT_DURATION_MS = 15 * 60 * 1000; //minimum slot time 15mins(must be in milliseconds)
+        const SLOT_DURATION_MS = 15 * 60 * 1000;
+        const clinicOpen = new Date(`${dateStr}T09:00:00+05:00`);
+        const clinicClose = new Date(`${dateStr}T17:00:00+05:00`);
 
-        const startTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 9, 0); //clinic opening time
-        let currentTime = new Date(startTime);
-        const endTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 17, 0); //clinic closing time
+        const activeAppts = await sql`
+            SELECT a.start_time, a.end_time
+            FROM appointments a
+            JOIN appointment_participants ap
+                ON ap.appointment_id = a.id
+               AND ap.actor_type = 'Practitioner'
+               AND ap.actor_id = ${doctorId}
+            WHERE a.status != 'cancelled'
+              AND a.start_time < ${clinicClose}
+              AND a.end_time > ${clinicOpen}
+            ORDER BY a.start_time ASC
+        `;
 
-        const activeAppts = (await sql`SELECT start_time, duration FROM appointments WHERE doctor = ${doctor} AND date = ${dateStr}::date AND status IN ('Booked', 'Completed')`);
         const available: string[] = [];
+        let currentTime = new Date(clinicOpen);
 
-        while (currentTime.getTime() + SLOT_DURATION_MS <= endTime.getTime()) {
+        while (currentTime.getTime() + SLOT_DURATION_MS <= clinicClose.getTime()) {
             const slotEnd = new Date(currentTime.getTime() + SLOT_DURATION_MS);
             let conflictEnd: Date | null = null;
 
             for (const appt of activeAppts) {
-                const apptStart = combineDateAndTime(date, appt.start_time);
-                const apptEnd = new Date(apptStart.getTime() + appt.duration * 60 * 1000);
+                const apptStart = new Date(appt.start_time);
+                const apptEnd = new Date(appt.end_time);
 
                 if (currentTime < apptEnd && slotEnd > apptStart) {
                     conflictEnd = apptEnd;
@@ -90,11 +104,11 @@ export async function GET(request: NextRequest) {
             if (conflictEnd) {
                 currentTime = conflictEnd;
             } else {
-                available.push(formatTime(currentTime));
+                available.push(formatKarachiTime(currentTime));
                 const nextGridMs =
-                    startTime.getTime() +
-                    (Math.floor((currentTime.getTime() - startTime.getTime()) / SLOT_DURATION_MS) + 1) *
-                    SLOT_DURATION_MS;
+                    clinicOpen.getTime() +
+                    (Math.floor((currentTime.getTime() - clinicOpen.getTime()) / SLOT_DURATION_MS) + 1) *
+                        SLOT_DURATION_MS;
                 currentTime = new Date(nextGridMs);
             }
         }

@@ -6,12 +6,6 @@ export interface StatusFilterProps {
     // data: Appointment[]
 }
 
-export interface InputFilterProps {
-    value: string
-    onChange: (value: string) => void;
-    delay?: number
-}
-
 export interface DateFilterProps {
     date: Date | undefined;
     setDateAction: (value: Date | undefined) => void
@@ -24,7 +18,9 @@ export interface Appointment {
     status: AppointmentStatus;
     date: string;
     doctor: string;
+    doctor_id?: number;
     duration: number;
+    patient_id?: number;
     patient_name: string;
     patient_phone: string;
     start_time: string;
@@ -54,8 +50,9 @@ export interface PatientDetailsProps {
 
 
 export interface TimeSlotsData {
-    doc: string,
-    date: string | undefined
+    doctor_id?: number;
+    doc?: string;
+    date: string | undefined;
 }
 
 export interface TimeSlotsResponse {

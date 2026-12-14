@@ -16,6 +16,21 @@ function clearRefreshAndRespond(message: string, status = 401) {
     return response;
 }
 
+
+interface finduserSchama {
+    id: number;
+    full_name: string;
+    email: string;
+    phone: string;
+    role: string;
+    is_active: boolean
+    last_login_at: Date | null
+    password_hash: string
+    created_at: Date
+    updated_at: Date
+    token_id: string
+}
+
 export async function POST(request: NextRequest) {
     try {
         const refreshToken = request.cookies.get("refresh_token")?.value;
@@ -30,7 +45,7 @@ export async function POST(request: NextRequest) {
             return clearRefreshAndRespond("Invalid or expired refresh token");
         }
 
-        const [record] = await sql`SELECT rt.id AS token_id, s.* FROM refresh_tokens rt JOIN staff s ON s.id = rt.staff_id WHERE rt.token_hash = ${refreshToken} AND rt.expires_at > NOW()`;
+        const [record] = (await sql`SELECT rt.id AS token_id, s.* FROM refresh_tokens rt JOIN staff s ON s.id = rt.staff_id WHERE rt.token_hash = ${refreshToken} AND rt.expires_at > NOW()`) as finduserSchama[];
 
         if (!record) {
             return clearRefreshAndRespond("Refresh token revoked or expired");

@@ -2,7 +2,10 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 interface UserState {
     id: number | null
-    full_name: string;
+    first_name: string;
+    fhir_id: string;
+    middle_name: string | null
+    last_name: string
     phone: string;
     email: string;
     role: string;
@@ -14,7 +17,10 @@ interface UserState {
 const initialState: UserState = {
     access_token: null,
     id: null,
-    full_name: '',
+    fhir_id: '',
+    first_name: '',
+    middle_name: '',
+    last_name: '',
     phone: '',
     email: '',
     role: '',
