@@ -156,7 +156,6 @@ export function PatientView({ id }: PatientViewProps) {
                             </div>
                         </div>
 
-                        {/* Mini KPI Strip */}
                         <div className="flex items-center gap-2.5">
                             <div className="min-w-20 rounded-lg border border-slate-200/80 bg-slate-50/70 px-3.5 py-2 text-center">
                                 <div className="text-lg font-bold text-slate-900">{totalVisits}</div>
@@ -314,11 +313,11 @@ export function PatientView({ id }: PatientViewProps) {
                                                         className={cn(
                                                             "rounded-md px-2.5 py-1 text-xs font-medium h-auto inline-flex items-center gap-1.5",
                                                             appt.status === "Completed" &&
-                                                                "bg-[rgb(227,244,234)] text-[rgb(20,102,58)]",
+                                                            "bg-[rgb(227,244,234)] text-[rgb(20,102,58)]",
                                                             appt.status === "Cancelled" &&
-                                                                "bg-[rgb(253,233,233)] text-[rgb(163,32,32)]",
+                                                            "bg-[rgb(253,233,233)] text-[rgb(163,32,32)]",
                                                             appt.status === "Booked" &&
-                                                                "bg-[rgb(232,239,254)] text-[rgb(29,63,174)]"
+                                                            "bg-[rgb(232,239,254)] text-[rgb(29,63,174)]"
                                                         )}
                                                     >
                                                         <span

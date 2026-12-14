@@ -12,6 +12,8 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { cn } from "cn";
 import { MoreHorizontal, Pencil, Trash2, UserCheck, UserX } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { NewStaff } from "./new-staff";
 import { EditStaff } from "./edit-staff";
 import { StaffSkeleton } from "./staff-skeleton";
@@ -46,6 +48,7 @@ const getInitials = (member: Pick<StaffMember, "first_name" | "last_name">) =>
     `${member.first_name?.[0] ?? ""}${member.last_name?.[0] ?? ""}`.toUpperCase();
 
 export default function StaffContent() {
+    const router = useRouter();
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
 
     const [page, setPage] = useState(1);
@@ -177,18 +180,18 @@ export default function StaffContent() {
                                     return (
                                         <TableRow key={member.id}>
                                             <TableCell className="font-medium">
-                                                <div className="flex items-center gap-2.5">
+                                                <Link
+                                                    href={`/staff/${member.id}`}
+                                                    className="flex items-center gap-2.5 hover:text-sky-700 transition-colors"
+                                                >
                                                     <Avatar className="size-9">
                                                         <AvatarImage src={`https://i.pravatar.cc/150?u=staff-${member.id}`} />
                                                         <AvatarFallback>{getInitials(member)}</AvatarFallback>
                                                     </Avatar>
                                                     <div className="flex flex-col gap-0.5">
                                                         <span>{fullName}</span>
-                                                        {/* <span className={cn("text-xs", member.is_active ? "text-emerald-600" : "text-gray-400")}>
-                                                            {member.is_active ? "Active" : "Inactive"}
-                                                        </span> */}
                                                     </div>
-                                                </div>
+                                                </Link>
                                             </TableCell>
                                             <TableCell className="text-gray-600">{member.email}</TableCell>
                                             <TableCell>
