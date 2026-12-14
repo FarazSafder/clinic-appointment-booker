@@ -1,5 +1,5 @@
 import { apiClient } from "@/shared/lib/api-client"
-import { PatientPayload, PatientQueryParams } from "../types/patient-types";
+import { Patient, PatientPayload, PatientQueryParams, UpdatePatientPayload } from "../types/patient-types";
 
 
 
@@ -16,6 +16,12 @@ export const getpatients = async (params: PatientQueryParams = { page: 1 }) => {
 
 export const createpatient = async (payload: PatientPayload) => {
     const res = await apiClient.post('/patient', payload)
+
+    return res.data
+}
+
+export const updatepatient = async ({ id, payload }: { id: number; payload: UpdatePatientPayload }) => {
+    const res = await apiClient.patch<Patient>(`/patient/${id}`, payload)
 
     return res.data
 }

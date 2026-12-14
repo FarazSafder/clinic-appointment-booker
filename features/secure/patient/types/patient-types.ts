@@ -52,3 +52,21 @@ export interface PatientQueryParams {
 
 
 export type PatientPayload = Omit<Patient, "id" | "mrn" | "fhir_id" | "created_at" | "updated_at" | "active">
+
+export interface UpdatePatientPayload {
+    first_name: string
+    middle_name?: string | null
+    last_name: string
+    dob: string
+    gender: Gender
+    phone: string
+    email: string
+    address_line: string
+    city: string
+    state: string
+    postal_code: string
+    country: string
+    marital_status?: string | null
+    deceased: boolean
+    deceasedDateTime?: string | null
+}

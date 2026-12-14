@@ -1,4 +1,6 @@
-import { Button } from "@/shared/components/ui/button";
+"use client";
+
+import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { cn } from "cn";
 
 export interface StatusFilterOption<T extends string = string> {
@@ -21,33 +23,25 @@ export function StatusFilter<T extends string>({
     className,
 }: StatusFilterProps<T>) {
     return (
-        <div className={cn("flex flex-wrap gap-1", className)}>
-            {options.map((item) => {
-                const active = value === item.value;
-                return (
-                    <Button
+        <Tabs
+            value={value}
+            onValueChange={(nextValue) => onChange(nextValue as T)}
+            className={cn("w-fit", className)}
+        >
+            <TabsList className="group-data-horizontal/tabs:h-11 bg-slate-100/90 p-1">
+                {options.map((item) => (
+                    <TabsTrigger
                         key={item.value}
-                        type="button"
-                        variant={active ? "default" : "outline"}
-                        onClick={() => onChange(item.value)}
-                        className="flex gap-2 cursor-pointer"
+                        value={item.value}
+                        className="px-3.5 py-1.5 text-sm cursor-pointer data-active:bg-white data-active:font-semibold data-active:text-slate-900"
                     >
                         {item.label}
                         {item.count !== undefined && (
-                            <span
-                                className={cn(
-                                    "rounded-full px-1.75 py-0.5 text-xs font-semibold",
-                                    active
-                                        ? "bg-white/20 text-white"
-                                        : "bg-slate-100 text-slate-600"
-                                )}
-                            >
-                                {item.count}
-                            </span>
+                            <span className="ml-1">({item.count})</span>
                         )}
-                    </Button>
-                );
-            })}
-        </div>
+                    </TabsTrigger>
+                ))}
+            </TabsList>
+        </Tabs>
     );
 }

@@ -21,24 +21,33 @@ export function EditAppointmentSkeleton() {
 
             {/* Body */}
             <div className="space-y-6 px-6 py-5">
-                {/* Patient Information Section */}
+                {/* Patient & Doctor Section */}
                 <div>
                     <div className="mb-3 flex items-center gap-2">
                         <Skeleton className="size-4 rounded-full" />
-                        <Skeleton className="h-3.5 w-36 rounded" />
+                        <Skeleton className="h-3.5 w-32 rounded" />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Skeleton className="h-4 w-24 rounded" />
-                            <Skeleton className="h-10 w-full rounded-lg" />
-                        </div>
-                        <div className="space-y-2">
-                            <Skeleton className="h-4 w-28 rounded" />
-                            <Skeleton className="h-10 w-full rounded-lg" />
+                        <div className="space-y-2 sm:col-span-2">
+                            <Skeleton className="h-4 w-16 rounded" />
+                            <div className="flex h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3">
+                                <div className="flex items-center gap-2.5">
+                                    <Skeleton className="size-6 rounded-full" />
+                                    <Skeleton className="h-4 w-32 rounded" />
+                                    <Skeleton className="h-3 w-24 rounded" />
+                                </div>
+                                <Skeleton className="size-3.5 rounded" />
+                            </div>
                         </div>
                         <div className="space-y-2 sm:col-span-2">
                             <Skeleton className="h-4 w-16 rounded" />
-                            <Skeleton className="h-10 w-full rounded-lg" />
+                            <div className="flex h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3">
+                                <div className="flex items-center gap-2.5">
+                                    <Skeleton className="size-6 rounded-full" />
+                                    <Skeleton className="h-4 w-36 rounded" />
+                                </div>
+                                <Skeleton className="size-4 rounded" />
+                            </div>
                         </div>
                     </div>
                 </div>

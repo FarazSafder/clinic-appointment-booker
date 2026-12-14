@@ -1,7 +1,7 @@
 import { AxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { createpatient, getpatients } from "../services/patient-services"
-import { PatientPayload, PatientQueryParams, PatientResponse } from '../types/patient-types';
+import { createpatient, getpatients, updatepatient } from "../services/patient-services"
+import { Patient, PatientPayload, PatientQueryParams, PatientResponse, UpdatePatientPayload } from '../types/patient-types';
 
 export const useGetPatient = (params: PatientQueryParams = { page: 1 }) => {
 
@@ -20,6 +20,20 @@ export const useCreatePatient = () => {
 
     return useMutation<PatientResponse, AxiosError, PatientPayload>({
         mutationFn: createpatient,
+        retry: false,
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ["patient"] })
+    })
+}
+
+export const useUpdatePatient = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation<
+        Patient,
+        AxiosError<{ error: string }>,
+        { id: number; payload: UpdatePatientPayload }
+    >({
+        mutationFn: updatepatient,
         retry: false,
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ["patient"] })
     })

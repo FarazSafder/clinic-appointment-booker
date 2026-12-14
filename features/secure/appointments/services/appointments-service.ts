@@ -38,9 +38,9 @@ export const updateAppointment = async ({ id, data }: { id: string, data: Partia
     return res.data
 }
 
-export const getTimeSlots = async ({ doc, date }: TimeSlotsData): Promise<TimeSlotsResponse> => {
+export const getTimeSlots = async ({ doctor_id, doc, date }: TimeSlotsData): Promise<TimeSlotsResponse> => {
     const res = await apiClient.get('/appointments/available-slots', {
-        params: { doctor: doc, date },
+        params: { doctor_id: doctor_id ?? doc, date },
     });
 
     return res.data;

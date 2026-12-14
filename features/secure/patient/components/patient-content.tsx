@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn } from "cn";
 import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { NewPatient } from "./new-patient";
+import { EditPatient } from "./edit-patient";
 import { PatientSkeleton } from "./patient-skeleton";
 import { useGetPatient } from "../hooks/patient-hooks";
 import { Gender, Patient } from "../types/patient-types";
@@ -59,7 +60,7 @@ const getAge = (dob: string | Date) => {
 };
 
 export default function PatientContent() {
-
+    const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
     const [page, setPage] = useState(1);
     const [gender, setGender] = useState<"All" | Gender>("All");
     const [search, setSearch] = useState("");
@@ -206,7 +207,10 @@ export default function PatientContent() {
                                                             <Eye className="h-4 w-4" />
                                                             View
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem className="cursor-pointer">
+                                                        <DropdownMenuItem
+                                                            className="cursor-pointer"
+                                                            onClick={() => setEditingPatient(patient)}
+                                                        >
                                                             <Pencil className="h-4 w-4" />
                                                             Edit
                                                         </DropdownMenuItem>
@@ -243,6 +247,7 @@ export default function PatientContent() {
                     onRowsPerPageChange={setRowsperpage}
                 />
             </div>
+            <EditPatient patient={editingPatient} onClose={() => setEditingPatient(null)} />
         </>
     );
 }
