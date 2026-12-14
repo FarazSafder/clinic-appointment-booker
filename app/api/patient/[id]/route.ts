@@ -7,6 +7,12 @@ function parsePatientId(rawId: string): number | null {
     return Number.isInteger(num) && num > 0 ? num : null;
 }
 
+const DB_TO_UI_STATUS: Record<string, string> = {
+    booked: "Booked",
+    completed: "Completed",
+    cancelled: "Cancelled",
+};
+
 export async function GET(
     _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
@@ -19,21 +25,55 @@ export async function GET(
             return NextResponse.json({ error: "Invalid patient ID" }, { status: 400 });
         }
 
-        const [patient] = await sql`
-            SELECT
-                id, mrn, fhir_id, active, first_name, middle_name, last_name,
-                birth_date, gender, phone, email, address_line, city, state,
-                postal_code, country, marital_status, deceased, deceased_datetime,
-                created_at, updated_at
-            FROM patients
-            WHERE id = ${patientId} AND deleted_at IS NULL
-        `;
+        const [[patient], appointments] = await sql.transaction([
+            sql`
+                SELECT
+                    id, mrn, fhir_id, active, first_name, middle_name, last_name,
+                    birth_date, gender, phone, email, address_line, city, state,
+                    postal_code, country, marital_status, deceased, deceased_datetime,
+                    created_at, updated_at
+                FROM patients
+                WHERE id = ${patientId} AND deleted_at IS NULL
+            `,
+            sql`
+                SELECT
+                    a.id,
+                    a.status,
+                    a.description AS reason,
+                    a.minutes_duration AS duration,
+                    to_char(a.start_time AT TIME ZONE 'Asia/Karachi', 'YYYY-MM-DD') AS date,
+                    to_char(a.start_time AT TIME ZONE 'Asia/Karachi', 'HH24:MI') AS start_time,
+                    CONCAT_WS(' ', s.first_name, s.middle_name, s.last_name) AS doctor
+                FROM appointments a
+                JOIN appointment_participants ap_pat
+                    ON ap_pat.appointment_id = a.id
+                   AND ap_pat.actor_type = 'Patient'
+                   AND ap_pat.actor_id = ${patientId}
+                LEFT JOIN appointment_participants ap_doc
+                    ON ap_doc.appointment_id = a.id
+                   AND ap_doc.actor_type = 'Practitioner'
+                LEFT JOIN staff s ON s.id = ap_doc.actor_id
+                ORDER BY a.start_time DESC
+            `,
+        ]);
 
         if (!patient) {
             return NextResponse.json({ error: "Patient not found" }, { status: 404 });
         }
 
-        return NextResponse.json(patient, { status: 200 });
+        const formattedAppointments = appointments.map((row) => ({
+            ...row,
+            id: String(row.id),
+            status: DB_TO_UI_STATUS[row.status] ?? "Booked",
+        }));
+
+        return NextResponse.json(
+            {
+                ...patient,
+                appointments: formattedAppointments,
+            },
+            { status: 200 }
+        );
     } catch (error) {
         if (error instanceof Error) {
             return NextResponse.json({ error: error.message }, { status: 400 });

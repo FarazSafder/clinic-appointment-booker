@@ -184,9 +184,9 @@ export default function StaffContent() {
                                                     </Avatar>
                                                     <div className="flex flex-col gap-0.5">
                                                         <span>{fullName}</span>
-                                                        <span className={cn("text-xs", member.is_active ? "text-emerald-600" : "text-gray-400")}>
-                                                            {/* {member.is_active ? "Active" : "Inactive"} */}
-                                                        </span>
+                                                        {/* <span className={cn("text-xs", member.is_active ? "text-emerald-600" : "text-gray-400")}>
+                                                            {member.is_active ? "Active" : "Inactive"}
+                                                        </span> */}
                                                     </div>
                                                 </div>
                                             </TableCell>

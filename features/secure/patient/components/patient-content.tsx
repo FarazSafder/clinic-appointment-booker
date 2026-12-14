@@ -12,15 +12,18 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { cn } from "cn";
 import { Eye, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { NewPatient } from "./new-patient";
 import { EditPatient } from "./edit-patient";
 import { PatientSkeleton } from "./patient-skeleton";
-import { useGetPatient } from "../hooks/patient-hooks";
+import { useDeletePatient, useGetPatient } from "../hooks/patient-hooks";
 import { Gender, Patient } from "../types/patient-types";
 import { TableFooter } from "@/shared/components/custom/table-footer";
 import { useCallback, useState } from "react";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
 import { StatusFilter, StatusFilterOption } from "@/shared/components/custom/status-filter";
+import { toast } from "react-toastify";
 
 
 
@@ -60,6 +63,7 @@ const getAge = (dob: string | Date) => {
 };
 
 export default function PatientContent() {
+    const router = useRouter();
     const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
     const [page, setPage] = useState(1);
     const [gender, setGender] = useState<"All" | Gender>("All");
@@ -86,6 +90,22 @@ export default function PatientContent() {
         setPage(1);
     }, []);
 
+    const { mutate: deletePatient, isPending: isDeleting } = useDeletePatient();
+
+    const handleDelete = (id: number) => {
+        deletePatient({ id }, {
+            onSuccess: () => {
+                toast.success('Patient Deleted')
+            },
+            onError: (error) => {
+                const message =
+                    error.response?.data?.error ||
+                    error.message ||
+                    "Failed to delete Patient";
+                toast.error(message);
+            },
+        })
+    }
 
     return (
         <>
@@ -154,7 +174,10 @@ export default function PatientContent() {
                                     return (
                                         <TableRow key={patient.id}>
                                             <TableCell className="font-medium">
-                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                <Link
+                                                    href={`/patient/${patient.id}`}
+                                                    className="flex items-center gap-2.5 min-w-0 hover:text-sky-700 transition-colors"
+                                                >
                                                     <Avatar className="size-9 shrink-0">
                                                         <AvatarImage src={`https://i.pravatar.cc/150?u=patient-${patient.id}`} />
                                                         <AvatarFallback>{getInitials(patient)}</AvatarFallback>
@@ -165,7 +188,7 @@ export default function PatientContent() {
                                                             <span className="text-xs text-red-600">Deceased</span>
                                                         )}
                                                     </div>
-                                                </div>
+                                                </Link>
                                             </TableCell>
                                             <TableCell className="text-gray-600 truncate" title={patient.email}>
                                                 {patient.email}
@@ -203,7 +226,10 @@ export default function PatientContent() {
                                                         <MoreHorizontal className="h-4 w-4" />
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end" className="w-40">
-                                                        <DropdownMenuItem className="cursor-pointer">
+                                                        <DropdownMenuItem
+                                                            className="cursor-pointer"
+                                                            onClick={() => router.push(`/patient/${patient.id}`)}
+                                                        >
                                                             <Eye className="h-4 w-4" />
                                                             View
                                                         </DropdownMenuItem>
@@ -215,7 +241,9 @@ export default function PatientContent() {
                                                             Edit
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
-                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer">
+                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer"
+                                                            onClick={() => handleDelete(patient.id)}
+                                                        >
                                                             <Trash2 className="h-4 w-4" />
                                                             Delete
                                                         </DropdownMenuItem>

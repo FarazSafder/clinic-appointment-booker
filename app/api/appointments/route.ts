@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
 
         const [[patient], [doctor]] = await sql.transaction([
             sql`SELECT id, fhir_id, first_name, middle_name, last_name FROM patients WHERE id = ${patient_id} AND deleted_at IS NULL`,
-            sql`SELECT id, first_name, middle_name, last_name FROM staff WHERE id = ${doctor_id} AND delete_at IS NULL`,
+            sql`SELECT id, first_name, middle_name, last_name FROM staff WHERE id = ${doctor_id} AND deleted_at IS NULL`,
         ]);
 
         if (!patient) {

@@ -221,7 +221,7 @@ export async function PATCH(
             const [doc] = await sql`
                 SELECT id, first_name, middle_name, last_name
                 FROM staff
-                WHERE id = ${data.doctor_id} AND delete_at IS NULL
+                WHERE id = ${data.doctor_id} AND deleted_at IS NULL
             `;
             if (!doc) {
                 return NextResponse.json({ error: "Selected doctor not found." }, { status: 404 });

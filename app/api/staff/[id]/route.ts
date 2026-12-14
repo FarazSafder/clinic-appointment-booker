@@ -68,7 +68,7 @@ export async function GET(
             FROM staff s
             LEFT JOIN staff_roles sr ON sr.staff_id = s.id
             LEFT JOIN roles r ON r.id = sr.role_id
-            WHERE s.id = ${staffId} AND s.delete_at IS NULL
+            WHERE s.id = ${staffId} AND s.deleted_at IS NULL
             GROUP BY s.id
         `;
 
@@ -98,7 +98,7 @@ export async function PATCH(
         }
 
         const [existing] = await sql`
-            SELECT id, middle_name FROM staff WHERE id = ${staffId} AND delete_at IS NULL
+            SELECT id, middle_name FROM staff WHERE id = ${staffId} AND deleted_at IS NULL
         `;
 
         if (!existing) {
@@ -152,7 +152,7 @@ export async function PATCH(
                     is_active = COALESCE(${data.is_active ?? null}, is_active),
                     password_hash = COALESCE(${hashedPassword}, password_hash),
                     updated_at = NOW()
-                WHERE id = ${staffId} AND delete_at IS NULL
+                WHERE id = ${staffId} AND deleted_at IS NULL
             `,
         ];
 
@@ -184,7 +184,7 @@ export async function PATCH(
             FROM staff s
             LEFT JOIN staff_roles sr ON sr.staff_id = s.id
             LEFT JOIN roles r ON r.id = sr.role_id
-            WHERE s.id = ${staffId} AND s.delete_at IS NULL
+            WHERE s.id = ${staffId} AND s.deleted_at IS NULL
             GROUP BY s.id
         `);
 
@@ -215,8 +215,8 @@ export async function DELETE(
         const [[deleted]] = await sql.transaction([
             sql`
                 UPDATE staff
-                SET delete_at = NOW(), is_active = false, updated_at = NOW()
-                WHERE id = ${staffId} AND delete_at IS NULL
+                SET deleted_at = NOW(), is_active = false, updated_at = NOW()
+                WHERE id = ${staffId} AND deleted_at IS NULL
                 RETURNING id
             `,
             sql`DELETE FROM refresh_tokens WHERE staff_id = ${staffId}`,

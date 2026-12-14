@@ -70,3 +70,17 @@ export interface UpdatePatientPayload {
     deceased: boolean
     deceasedDateTime?: string | null
 }
+
+export interface PatientAppointmentSummary {
+    id: string
+    status: "Booked" | "Completed" | "Cancelled"
+    reason?: string | null
+    duration: number
+    date: string
+    start_time: string
+    doctor: string
+}
+
+export interface PatientDetailResponse extends Patient {
+    appointments: PatientAppointmentSummary[]
+}
