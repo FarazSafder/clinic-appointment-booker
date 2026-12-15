@@ -1,5 +1,5 @@
 import { AxiosError } from 'axios';
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { createpatient, deletepatient, getpatientById, getpatients, updatepatient } from "../services/patient-services"
 import { Patient, PatientDetailResponse, PatientPayload, PatientQueryParams, PatientResponse, UpdatePatientPayload } from '../types/patient-types';
 
@@ -11,6 +11,7 @@ export const useGetPatient = (params: PatientQueryParams = { page: 1 }) => {
         refetchOnWindowFocus: false,
         retry: false,
         staleTime: 3600,
+        placeholderData: keepPreviousData
     })
 }
 

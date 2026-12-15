@@ -95,13 +95,7 @@ export function NewAppointment() {
     }, [doctorSearch])
 
     const {
-        control,
-        register,
-        handleSubmit,
-        reset,
-        setValue,
-        clearErrors,
-        formState: { errors },
+        control, register, handleSubmit, reset, setValue, clearErrors, formState: { errors },
     } = useForm<AppointmentFormValues>({
         resolver: zodResolver(appointmentForm),
         defaultValues: {

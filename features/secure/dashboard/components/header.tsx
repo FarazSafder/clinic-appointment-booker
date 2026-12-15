@@ -28,7 +28,7 @@ export function Header() {
             </div>
 
             {/* Center Search */}
-            <div className="!hidden sm:flex flex-1 justify-center max-w-md">
+            <div className="hidden! sm:flex flex-1 justify-center max-w-md">
                 <div className="relative flex w-full items-center">
                     <Search
                         className="pointer-events-none absolute left-3.5 size-4 text-slate-400"
@@ -69,7 +69,7 @@ export function Header() {
                 <button
                     type="button"
                     aria-label="Account"
-                    className="flex h-9 items-center gap-1 rounded-lg px-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer !hidden"
+                    className="flex h-9 items-center gap-1 rounded-lg px-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer hidden!"
                 >
                     <User className="size-4.5" />
                     <ChevronDown className="size-3.5 text-slate-400" />

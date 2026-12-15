@@ -20,6 +20,7 @@ import { PatientSkeleton } from "./patient-skeleton";
 import { useDeletePatient, useGetPatient } from "../hooks/patient-hooks";
 import { Gender, Patient } from "../types/patient-types";
 import { TableFooter } from "@/shared/components/custom/table-footer";
+import { ConfirmDeleteDialog } from "@/shared/components/custom/confirm-delete-dialog";
 import { useCallback, useState } from "react";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
 import { StatusFilter, StatusFilterOption } from "@/shared/components/custom/status-filter";
@@ -65,12 +66,13 @@ const getAge = (dob: string | Date) => {
 export default function PatientContent() {
     const router = useRouter();
     const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+    const [deletingPatient, setDeletingPatient] = useState<Patient | null>(null);
     const [page, setPage] = useState(1);
     const [gender, setGender] = useState<"All" | Gender>("All");
     const [search, setSearch] = useState("");
     const [rowsperpage, setRowsperpage] = useState(10)
 
-    const { data: patients, isLoading, isError } = useGetPatient({
+    const { data: patients, isLoading, isError, isPlaceholderData } = useGetPatient({
         page,
         gender: gender !== "All" ? gender : undefined,
         search: search.trim() || undefined,
@@ -95,7 +97,8 @@ export default function PatientContent() {
     const handleDelete = (id: number) => {
         deletePatient({ id }, {
             onSuccess: () => {
-                toast.success('Patient Deleted')
+                toast.success('Patient Deleted');
+                setDeletingPatient(null);
             },
             onError: (error) => {
                 const message =
@@ -135,7 +138,7 @@ export default function PatientContent() {
                     </div>
                 </div>
                 <div className="min-h-0 flex-1 overflow-hidden">
-                    {isLoading ? (
+                    {isPlaceholderData || isLoading ? (
                         <PatientSkeleton />
                     ) : (
                         <Table containerClassName="h-full overflow-auto" className="w-full table-fixed min-w-225">
@@ -241,8 +244,10 @@ export default function PatientContent() {
                                                             Edit
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
-                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer"
-                                                            onClick={() => handleDelete(patient.id)}
+                                                        <DropdownMenuItem
+                                                            variant="destructive"
+                                                            className="cursor-pointer"
+                                                            onClick={() => setDeletingPatient(patient)}
                                                         >
                                                             <Trash2 className="h-4 w-4" />
                                                             Delete
@@ -276,6 +281,19 @@ export default function PatientContent() {
                 />
             </div>
             <EditPatient patient={editingPatient} onClose={() => setEditingPatient(null)} />
+            <ConfirmDeleteDialog
+                open={!!deletingPatient}
+                title="Delete patient"
+                description={`Are you sure you want to delete ${deletingPatient ? getFullName(deletingPatient) : "this patient"}? This action cannot be undone.`}
+                confirmLabel="Delete patient"
+                isPending={isDeleting}
+                onClose={() => setDeletingPatient(null)}
+                onConfirm={() => {
+                    if (deletingPatient) {
+                        handleDelete(deletingPatient.id);
+                    }
+                }}
+            />
         </>
     );
 }

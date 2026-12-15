@@ -24,6 +24,7 @@ import { useCallback, useState } from "react";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
 import { StatusFilter, StatusFilterOption } from "@/shared/components/custom/status-filter";
 import { TableFooter } from "@/shared/components/custom/table-footer";
+import { ConfirmDeleteDialog } from "@/shared/components/custom/confirm-delete-dialog";
 import { toast } from "react-toastify";
 
 
@@ -50,6 +51,7 @@ const getInitials = (member: Pick<StaffMember, "first_name" | "last_name">) =>
 export default function StaffContent() {
     const router = useRouter();
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+    const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null);
 
     const [page, setPage] = useState(1);
     const [role, setRole] = useState<"All" | StaffRole>("All");
@@ -106,7 +108,8 @@ export default function StaffContent() {
     const handleDelete = (id: number) => {
         deleteStaff({ id }, {
             onSuccess: () => {
-                toast.success('Staff Deleted')
+                toast.success('Staff Deleted');
+                setDeletingStaff(null);
             },
             onError: (error) => {
                 const message =
@@ -261,7 +264,12 @@ export default function StaffContent() {
                                                             )}
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
-                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer" disabled={isDeleting} onClick={() => handleDelete(member.id)}>
+                                                        <DropdownMenuItem
+                                                            variant="destructive"
+                                                            className="cursor-pointer"
+                                                            disabled={isDeleting}
+                                                            onClick={() => setDeletingStaff(member)}
+                                                        >
                                                             <Trash2 className="h-4 w-4" />
                                                             Delete
                                                         </DropdownMenuItem>
@@ -294,6 +302,19 @@ export default function StaffContent() {
                 />
             </div>
             <EditStaff staff={editingStaff} onClose={() => setEditingStaff(null)} />
+            <ConfirmDeleteDialog
+                open={!!deletingStaff}
+                title="Delete staff member"
+                description={`Are you sure you want to delete ${deletingStaff ? getFullName(deletingStaff) : "this staff member"}? Their active sessions will be revoked.`}
+                confirmLabel="Delete staff"
+                isPending={isDeleting}
+                onClose={() => setDeletingStaff(null)}
+                onConfirm={() => {
+                    if (deletingStaff) {
+                        handleDelete(deletingStaff.id);
+                    }
+                }}
+            />
         </>
     );
 }
