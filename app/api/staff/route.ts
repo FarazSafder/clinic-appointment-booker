@@ -99,7 +99,7 @@ const userSchema = z.object({
         .optional()
         .nullable(),
     last_name: req("Last name is required").regex(nameRegex, "Last name can only contain letters, spaces, hyphens, and apostrophes"),
-    email: z.email({ message: "Enter a valid email" }).min(1, { message: "Email is required" }),
+    email: z.email({ message: "Enter a valid email" }).min(1, { message: "Email is required" }).toLowerCase(),
     phone: req("Phone number is required").regex(/^(?=.{10,13}$)\+?\d+$/, "Phone number must be 10–13 characters (digits and optional leading '+')"),
     is_active: z.boolean().default(true),
     roles: z.array(z.string().trim().min(1)).min(1, "At least one role is required"),

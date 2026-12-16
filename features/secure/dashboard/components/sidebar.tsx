@@ -112,7 +112,7 @@ export function AppSidebar() {
             <SidebarHeader className={cn("h-16 justify-center border-b border-slate-200/80 py-0", isCollapsed ? "px-1" : "px-4")}>
                 <div
                     className={cn(
-                        "flex h-9 items-center",
+                        "flex h-9",
                         isCollapsed ? "justify-center" : "justify-between"
                     )}
                 >

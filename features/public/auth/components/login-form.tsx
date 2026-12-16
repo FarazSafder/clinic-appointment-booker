@@ -15,7 +15,7 @@ import { motion } from "motion/react";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useLogin, VerifyCurrentUser } from "../hooks/auth-hooks";
+import { useLogin, useVerifyCurrentUser } from "../hooks/auth-hooks";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +25,7 @@ import { AppDispatch, RootState } from "@/store/store";
 import Image from "next/image";
 
 const loginFormSchema = z.object({
-    email: z.email("Please enter a valid email").trim().toLowerCase().min(1, "Email is required"),
+    email: z.email("Email is required").trim().toLowerCase().min(1, "Please enter a valid email"),
     password: z.string().min(1, "Password is required"),
 });
 
@@ -37,7 +37,7 @@ export default function LoginForm() {
     const token = useSelector((state: RootState) => state.user.access_token);
     const rehydrated = useSelector((state: RootState) => state.user._persist?.rehydrated);
     const { mutate: loginUser, isPending } = useLogin();
-    const { mutate: verifyCurrentUser, isPending: isVerifying } = VerifyCurrentUser();
+    const { mutate: VerifyCurrentUser, isPending: isVerifying } = useVerifyCurrentUser();
     const [isRedirecting, setIsRedirecting] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const hasVerifiedRef = useRef(false);
@@ -54,7 +54,7 @@ export default function LoginForm() {
         if (hasVerifiedRef.current) return;
         hasVerifiedRef.current = true;
 
-        verifyCurrentUser(token, {
+        VerifyCurrentUser(token, {
             onSuccess: (res) => {
                 if (res.valid) {
                     setIsRedirecting(true);
@@ -67,7 +67,7 @@ export default function LoginForm() {
                 dispatch(removeCurrentUser());
             },
         });
-    }, [rehydrated, token, verifyCurrentUser, router, dispatch]);
+    }, [rehydrated, token, useVerifyCurrentUser, router, dispatch]);
 
     const {
         register,

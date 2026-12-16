@@ -39,6 +39,7 @@ export async function GET(request: NextRequest) {
         const { searchParams } = request.nextUrl;
         const doctorIdParam = searchParams.get("doctor_id") ?? searchParams.get("doctor");
         const dateStr = searchParams.get("date");
+        const appointmentIdParam = searchParams.get("appointment_id");
 
         if (!doctorIdParam || !dateStr) {
             return NextResponse.json(
@@ -53,6 +54,18 @@ export async function GET(request: NextRequest) {
                 { error: "doctor_id must be a valid positive integer." },
                 { status: 400 }
             );
+        }
+
+        let excludeAppointmentId: number | null = null;
+        if (appointmentIdParam !== null && appointmentIdParam !== "") {
+            const parsedAppointmentId = Number(appointmentIdParam);
+            if (!Number.isInteger(parsedAppointmentId) || parsedAppointmentId <= 0) {
+                return NextResponse.json(
+                    { error: "appointment_id must be a valid positive integer." },
+                    { status: 400 }
+                );
+            }
+            excludeAppointmentId = parsedAppointmentId;
         }
 
         const date = parseLocalDate(dateStr);
@@ -79,6 +92,7 @@ export async function GET(request: NextRequest) {
                AND ap.actor_type = 'Practitioner'
                AND ap.actor_id = ${doctorId}
             WHERE a.status != 'cancelled'
+              AND (${excludeAppointmentId}::int IS NULL OR a.id != ${excludeAppointmentId})
               AND a.start_time < ${clinicClose}
               AND a.end_time > ${clinicOpen}
             ORDER BY a.start_time ASC

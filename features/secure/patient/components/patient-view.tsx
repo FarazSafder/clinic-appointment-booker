@@ -87,7 +87,7 @@ export function PatientView({ id }: PatientViewProps) {
     const age = getAge(patient.birth_date);
 
     const appointments = patient.appointments ?? [];
-    const totalVisits = appointments.length;
+    const totalVisits = appointments.filter((a) => a.status !== 'Cancelled').length;
     const bookedVisits = appointments.filter((a) => a.status === "Booked").length;
     const completedVisits = appointments.filter((a) => a.status === "Completed").length;
 
@@ -188,7 +188,7 @@ export function PatientView({ id }: PatientViewProps) {
                                     value="appointments"
                                     className="px-3.5 text-sm cursor-pointer data-active:bg-white data-active:font-semibold data-active:text-slate-900"
                                 >
-                                    Appointments ({totalVisits})
+                                    Appointments ({appointments.length})
                                 </TabsTrigger>
                             </TabsList>
                         </div>

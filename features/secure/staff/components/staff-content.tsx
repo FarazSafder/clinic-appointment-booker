@@ -58,7 +58,7 @@ export default function StaffContent() {
     const [search, setSearch] = useState("");
     const [rowsperpage, setRowsperpage] = useState(10)
 
-    const { data: staff, isLoading, isError, isFetching, refetch } = useGetStaff({
+    const { data: staff, isLoading, isError, isFetching, refetch, isPlaceholderData } = useGetStaff({
         page,
         role: role !== "All" ? role : undefined,
         is_active: activeStatus === "active" ? "true" : activeStatus === "inactive" ? "false" : "all",
@@ -132,7 +132,7 @@ export default function StaffContent() {
                             size="icon"
                             disabled={isFetching}
                             onClick={() => refetch()}
-                            aria-label="Refresh appointments"
+                            aria-label="Refresh Staff"
                             className="cursor-pointer"
                         >
                             <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
@@ -168,7 +168,7 @@ export default function StaffContent() {
                     </div>
                 </div>
                 <div className="min-h-0 flex-1 overflow-hidden">
-                    {isLoading ? (
+                    {isLoading || isPlaceholderData ? (
                         <StaffSkeleton />
                     ) : (
                         <Table containerClassName="h-full overflow-auto" className="w-full">

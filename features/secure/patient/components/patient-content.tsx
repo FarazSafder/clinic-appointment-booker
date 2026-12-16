@@ -121,7 +121,7 @@ export default function PatientContent() {
                             size="icon"
                             disabled={isFetching}
                             onClick={() => refetch()}
-                            aria-label="Refresh appointments"
+                            aria-label="Refresh Patient"
                             className="cursor-pointer"
                         >
                             <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
