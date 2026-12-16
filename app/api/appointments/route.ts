@@ -4,18 +4,16 @@ import z from "zod";
 
 const UI_TO_DB_STATUS: Record<string, string> = {
     Booked: "booked",
-    Completed: "fulfilled",
+    Completed: "completed",
     Cancelled: "cancelled",
     booked: "booked",
-    fulfilled: "fulfilled",
+    completed: "completed",
     cancelled: "cancelled",
 };
 
 const DB_TO_UI_STATUS: Record<string, string> = {
     booked: "Booked",
-    proposed: "Booked",
-    pending: "Booked",
-    fulfilled: "Completed",
+    completed: "Completed",
     cancelled: "Cancelled",
 };
 

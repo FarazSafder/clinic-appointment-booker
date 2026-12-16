@@ -1,5 +1,6 @@
 import { patientFormSchema } from "@/features/secure/patient/schemas/patient-schema";
 import { sql } from "@/shared/lib/db";
+import { NeonDbError } from "@neondatabase/serverless";
 import { NextRequest, NextResponse } from "next/server";
 
 
@@ -167,6 +168,15 @@ export async function POST(request: NextRequest) {
         }
 
     } catch (error) {
+        if (error instanceof NeonDbError) {
+            if (error.code === "23505") {
+                return NextResponse.json(
+                    { error: "A patient with this email already exists." },
+                    { status: 409 }
+                );
+            }
+            return NextResponse.json({ error: error.message }, { status: 400 });
+        }
         if (error instanceof Error) {
             return NextResponse.json({ error: error.message }, { status: 400 });
         }

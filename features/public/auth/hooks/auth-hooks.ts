@@ -11,7 +11,7 @@ export function useLogin() {
     })
 }
 
-export function VerifyCurrentUser() {
+export function useVerifyCurrentUser() {
     return useMutation({
         mutationFn: verifyToken,
         retry: false

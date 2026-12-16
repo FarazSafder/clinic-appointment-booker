@@ -105,7 +105,7 @@ export function NewPatient() {
                 const message =
                     (typeof errData?.error === "string" ? errData.error : errData?.error?.[0]) ||
                     error.message ||
-                    "Failed to update patient"
+                    "Failed to create patient"
                 toast.error(message)
             }
         })
@@ -258,6 +258,7 @@ export function NewPatient() {
                                     key="submit-patient"
                                     type="submit"
                                     className="rounded-lg bg-sky-700 text-white shadow-sm hover:bg-sky-800 cursor-pointer"
+                                    disabled={isPending}
                                 >
                                     {isPending ? 'Creating...' : "Create patient"}
                                 </Button>

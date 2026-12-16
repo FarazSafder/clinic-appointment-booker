@@ -138,6 +138,7 @@ export default function PatientDetails({ id, onClose }: PatientDetailsProps) {
     const { data: availableSlots, isFetching } = useGetAppointmentsTime({
         doctor_id: doctorId || patient?.doctor_id,
         date: formattedDate,
+        appointment_id: id ?? undefined,
     })
 
     const { mutate: updateAppointment, isPending: isUpdating } = useUpdateAppointment()
@@ -180,7 +181,7 @@ export default function PatientDetails({ id, onClose }: PatientDetailsProps) {
                     toast.success("Appointment updated successfully")
                     onClose()
                 },
-                onError: (error: any) => {
+                onError: (error) => {
                     const message =
                         error.response?.data?.error ||
                         error.message ||
@@ -474,7 +475,7 @@ export default function PatientDetails({ id, onClose }: PatientDetailsProps) {
                                             <Input
                                                 id="duration"
                                                 type="number"
-                                                min={1}
+                                                min={15}
                                                 step={1}
                                                 // disabled={patient.status !== "Booked"}
                                                 className="h-10 rounded-lg border-slate-200 bg-white pr-20 focus-visible:border-sky-500 focus-visible:ring-sky-500/20"

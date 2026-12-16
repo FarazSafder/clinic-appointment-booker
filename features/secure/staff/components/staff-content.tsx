@@ -11,7 +11,8 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { cn } from "cn";
-import { MoreHorizontal, Pencil, Trash2, UserCheck, UserX } from "lucide-react";
+import { MoreHorizontal, Pencil, RefreshCw, Trash2, UserCheck, UserX } from "lucide-react";
+import Link from "next/link";
 import { NewStaff } from "./new-staff";
 import { EditStaff } from "./edit-staff";
 import { StaffSkeleton } from "./staff-skeleton";
@@ -22,6 +23,7 @@ import { useCallback, useState } from "react";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
 import { StatusFilter, StatusFilterOption } from "@/shared/components/custom/status-filter";
 import { TableFooter } from "@/shared/components/custom/table-footer";
+import { ConfirmDeleteDialog } from "@/shared/components/custom/confirm-delete-dialog";
 import { toast } from "react-toastify";
 
 
@@ -46,7 +48,9 @@ const getInitials = (member: Pick<StaffMember, "first_name" | "last_name">) =>
     `${member.first_name?.[0] ?? ""}${member.last_name?.[0] ?? ""}`.toUpperCase();
 
 export default function StaffContent() {
+
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
+    const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null);
 
     const [page, setPage] = useState(1);
     const [role, setRole] = useState<"All" | StaffRole>("All");
@@ -54,7 +58,7 @@ export default function StaffContent() {
     const [search, setSearch] = useState("");
     const [rowsperpage, setRowsperpage] = useState(10)
 
-    const { data: staff, isLoading, isError } = useGetStaff({
+    const { data: staff, isLoading, isError, isFetching, refetch, isPlaceholderData } = useGetStaff({
         page,
         role: role !== "All" ? role : undefined,
         is_active: activeStatus === "active" ? "true" : activeStatus === "inactive" ? "false" : "all",
@@ -103,7 +107,8 @@ export default function StaffContent() {
     const handleDelete = (id: number) => {
         deleteStaff({ id }, {
             onSuccess: () => {
-                toast.success('Staff Deleted')
+                toast.success('Staff Deleted');
+                setDeletingStaff(null);
             },
             onError: (error) => {
                 const message =
@@ -119,7 +124,20 @@ export default function StaffContent() {
         <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff
+                        &nbsp;
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            disabled={isFetching}
+                            onClick={() => refetch()}
+                            aria-label="Refresh Staff"
+                            className="cursor-pointer"
+                        >
+                            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
+                        </Button>
+                    </h1>
                     <p className="text-sm text-slate-500">Manage clinic staff members, roles, and access</p>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -150,7 +168,7 @@ export default function StaffContent() {
                     </div>
                 </div>
                 <div className="min-h-0 flex-1 overflow-hidden">
-                    {isLoading ? (
+                    {isLoading || isPlaceholderData ? (
                         <StaffSkeleton />
                     ) : (
                         <Table containerClassName="h-full overflow-auto" className="w-full">
@@ -177,18 +195,18 @@ export default function StaffContent() {
                                     return (
                                         <TableRow key={member.id}>
                                             <TableCell className="font-medium">
-                                                <div className="flex items-center gap-2.5">
+                                                <Link
+                                                    href={`/staff/${member.id}`}
+                                                    className="flex items-center gap-2.5 hover:text-sky-700 transition-colors"
+                                                >
                                                     <Avatar className="size-9">
                                                         <AvatarImage src={`https://i.pravatar.cc/150?u=staff-${member.id}`} />
                                                         <AvatarFallback>{getInitials(member)}</AvatarFallback>
                                                     </Avatar>
                                                     <div className="flex flex-col gap-0.5">
                                                         <span>{fullName}</span>
-                                                        {/* <span className={cn("text-xs", member.is_active ? "text-emerald-600" : "text-gray-400")}>
-                                                            {member.is_active ? "Active" : "Inactive"}
-                                                        </span> */}
                                                     </div>
-                                                </div>
+                                                </Link>
                                             </TableCell>
                                             <TableCell className="text-gray-600">{member.email}</TableCell>
                                             <TableCell>
@@ -247,7 +265,7 @@ export default function StaffContent() {
                                                         >
                                                             {member.is_active ? (
                                                                 <>
-                                                                    <UserX className="h-4 w-4" />
+                                                                    <UserX className="h-4 w-4 text-destructive" />
                                                                     Deactivate
                                                                 </>
                                                             ) : (
@@ -257,11 +275,16 @@ export default function StaffContent() {
                                                                 </>
                                                             )}
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem variant="destructive" className="cursor-pointer" disabled={isDeleting} onClick={() => handleDelete(member.id)}>
+                                                        {/* <DropdownMenuSeparator />
+                                                        <DropdownMenuItem
+                                                            variant="destructive"
+                                                            className="cursor-pointer"
+                                                            disabled={isDeleting}
+                                                            onClick={() => setDeletingStaff(member)}
+                                                        >
                                                             <Trash2 className="h-4 w-4" />
                                                             Delete
-                                                        </DropdownMenuItem>
+                                                        </DropdownMenuItem> */}
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </TableCell>
@@ -291,6 +314,19 @@ export default function StaffContent() {
                 />
             </div>
             <EditStaff staff={editingStaff} onClose={() => setEditingStaff(null)} />
+            <ConfirmDeleteDialog
+                open={!!deletingStaff}
+                title="Delete staff member"
+                description={`Are you sure you want to delete ${deletingStaff ? getFullName(deletingStaff) : "this staff member"}? Their active sessions will be revoked.`}
+                confirmLabel="Delete staff"
+                isPending={isDeleting}
+                onClose={() => setDeletingStaff(null)}
+                onConfirm={() => {
+                    if (deletingStaff) {
+                        handleDelete(deletingStaff.id);
+                    }
+                }}
+            />
         </>
     );
 }

@@ -1,3 +1,5 @@
+"use client"
+
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/shared/components/ui/pagination";
 
 type TablePaginationProps = {

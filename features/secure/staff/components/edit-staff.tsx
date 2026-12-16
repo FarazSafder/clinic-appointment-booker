@@ -38,7 +38,7 @@ const STAFF_ROLES = [
     { value: "Frontdesk", label: "Front Desk", description: "Book & update schedules" },
 ] as const
 
-const namePattern = /^[a-zA-Z '-]+$/
+const namePattern = /^[a-zA-Z '\-.]+$/;
 
 const editStaffFormSchema = z.object({
     first_name: z
@@ -118,7 +118,7 @@ export function EditStaff({ staff, onClose }: EditStaffProps) {
                 password: "",
                 roles: staff.roles ?? [],
             })
-            setShowPassword(false)
+            // setShowPassword(false)
         }
     }, [staff, reset])
 

@@ -53,6 +53,7 @@ export interface TimeSlotsData {
     doctor_id?: number;
     doc?: string;
     date: string | undefined;
+    appointment_id?: string | number;
 }
 
 export interface TimeSlotsResponse {

@@ -1,11 +1,16 @@
 import { apiClient } from "@/shared/lib/api-client"
-import { StaffMember, StaffPayload, StaffQueryParams, StaffResponse, UpdateStaffPayload } from "../types/staff-types"
+import { StaffDetailResponse, StaffMember, StaffPayload, StaffQueryParams, StaffResponse, UpdateStaffPayload } from "../types/staff-types"
 
 export const getstaff = async (params: StaffQueryParams = { page: 1 }) => {
     const cleanedParams = Object.fromEntries(
         Object.entries(params).filter(([_, v]) => v !== undefined && v !== "" && v !== "All"),
     );
     const res = await apiClient.get<StaffResponse>('/staff', { params: cleanedParams })
+    return res.data
+}
+
+export const getstaffById = async (id: string | number) => {
+    const res = await apiClient.get<StaffDetailResponse>(`/staff/${id}`)
     return res.data
 }
 

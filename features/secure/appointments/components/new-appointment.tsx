@@ -95,13 +95,7 @@ export function NewAppointment() {
     }, [doctorSearch])
 
     const {
-        control,
-        register,
-        handleSubmit,
-        reset,
-        setValue,
-        clearErrors,
-        formState: { errors },
+        control, register, handleSubmit, reset, setValue, clearErrors, formState: { errors },
     } = useForm<AppointmentFormValues>({
         resolver: zodResolver(appointmentForm),
         defaultValues: {
@@ -579,7 +573,7 @@ export function NewAppointment() {
                                         <Input
                                             id="duration"
                                             type="number"
-                                            min={1}
+                                            min={15}
                                             step={1}
                                             className="h-10 rounded-lg border-slate-200 bg-white pr-20 focus-visible:border-sky-500 focus-visible:ring-sky-500/20"
                                             {...register("duration", { valueAsNumber: true })}

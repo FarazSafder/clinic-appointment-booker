@@ -40,8 +40,14 @@ function parseStaffId(rawId: string): number | null {
     return Number.isInteger(num) && num > 0 ? num : null;
 }
 
+const DB_TO_UI_STATUS: Record<string, string> = {
+    booked: "Booked",
+    completed: "Completed",
+    cancelled: "Cancelled",
+};
+
 export async function GET(
-    request: NextRequest,
+    _request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
@@ -52,31 +58,68 @@ export async function GET(
             return NextResponse.json({ error: "Invalid staff ID" }, { status: 400 });
         }
 
-        const [staff] = await sql`
-            SELECT
-                s.id,
-                s.first_name,
-                s.middle_name,
-                s.last_name,
-                s.email,
-                s.phone,
-                s.is_active,
-                s.last_login_at,
-                s.created_at,
-                s.updated_at,
-                COALESCE(ARRAY_AGG(r.name ORDER BY r.id) FILTER (WHERE r.name IS NOT NULL), '{}') AS roles
-            FROM staff s
-            LEFT JOIN staff_roles sr ON sr.staff_id = s.id
-            LEFT JOIN roles r ON r.id = sr.role_id
-            WHERE s.id = ${staffId} AND s.deleted_at IS NULL
-            GROUP BY s.id
-        `;
+        const [[staff], appointments] = await sql.transaction([
+            sql`
+                SELECT
+                    s.id,
+                    s.employee_id,
+                    s.first_name,
+                    s.middle_name,
+                    s.last_name,
+                    s.email,
+                    s.phone,
+                    s.is_active,
+                    s.last_login_at,
+                    s.created_at,
+                    s.updated_at,
+                    COALESCE(ARRAY_AGG(r.name ORDER BY r.id) FILTER (WHERE r.name IS NOT NULL), '{}') AS roles
+                FROM staff s
+                LEFT JOIN staff_roles sr ON sr.staff_id = s.id
+                LEFT JOIN roles r ON r.id = sr.role_id
+                WHERE s.id = ${staffId} AND s.deleted_at IS NULL
+                GROUP BY s.id
+            `,
+            sql`
+                SELECT
+                    a.id,
+                    a.status,
+                    a.description AS reason,
+                    a.minutes_duration AS duration,
+                    to_char(a.start_time AT TIME ZONE 'Asia/Karachi', 'YYYY-MM-DD') AS date,
+                    to_char(a.start_time AT TIME ZONE 'Asia/Karachi', 'HH24:MI') AS start_time,
+                    p.id AS patient_id,
+                    CONCAT_WS(' ', p.first_name, p.middle_name, p.last_name) AS patient_name,
+                    COALESCE(p.phone, '') AS patient_phone
+                FROM appointments a
+                JOIN appointment_participants ap_doc
+                    ON ap_doc.appointment_id = a.id
+                   AND ap_doc.actor_type = 'Practitioner'
+                   AND ap_doc.actor_id = ${staffId}
+                LEFT JOIN appointment_participants ap_pat
+                    ON ap_pat.appointment_id = a.id
+                   AND ap_pat.actor_type = 'Patient'
+                LEFT JOIN patients p ON p.id = ap_pat.actor_id
+                ORDER BY a.start_time DESC
+            `,
+        ]);
 
         if (!staff) {
             return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
         }
 
-        return NextResponse.json(staff, { status: 200 });
+        const formattedAppointments = appointments.map((row) => ({
+            ...row,
+            id: String(row.id),
+            status: DB_TO_UI_STATUS[row.status] ?? "Booked",
+        }));
+
+        return NextResponse.json(
+            {
+                ...staff,
+                appointments: formattedAppointments,
+            },
+            { status: 200 }
+        );
     } catch (error) {
         if (error instanceof Error) {
             return NextResponse.json({ error: error.message }, { status: 400 });

@@ -42,7 +42,7 @@ const STAFF_ROLES = [
 
 type StaffRoleValue = (typeof STAFF_ROLES)[number]["value"]
 
-const namePattern = /^[a-zA-Z'-]+$/
+const namePattern = /^[a-zA-Z '\-.]+$/;
 
 const staffFormSchema = z.object({
     first_name: z

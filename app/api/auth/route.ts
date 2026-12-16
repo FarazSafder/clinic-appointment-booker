@@ -5,7 +5,7 @@ import z from "zod";
 import { access_token, refresh_token } from "@/shared/lib/JWT";
 
 const userloginSchame = z.object({
-    email: z.email({ message: "Enter the vaild email" }).min(1, { message: "Email is required" }),
+    email: z.email({ message: "Enter the vaild email" }).min(1, { message: "Email is required" }).toLowerCase(),
     password: z.string({ message: "Password is required." }).min(6, { message: "Password must be at least 6 characters long." }),
 })
 
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Validation failed", details: logindetails.error.flatten().fieldErrors }, { status: 400 })
         }
 
-        const [finduser] = (await sql`SELECT * from staff WHERE email=${logindetails.data.email}`) as finduserSchama[]
+        const [finduser] = (await sql`SELECT * from staff WHERE email=${logindetails.data.email} AND deleted_at IS NULL`) as finduserSchama[]
 
         if (!finduser) {
             return NextResponse.json({ error: "Email or password not correct" }, { status: 401 })

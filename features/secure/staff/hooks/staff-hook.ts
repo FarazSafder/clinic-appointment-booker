@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { addstaff, deletestaff, getstaff, updatestaff } from "../services/staff-service"
-import { StaffMember, StaffPayload, StaffQueryParams, StaffResponse, UpdateStaffPayload } from "../types/staff-types"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { addstaff, deletestaff, getstaff, getstaffById, updatestaff } from "../services/staff-service"
+import { StaffDetailResponse, StaffMember, StaffPayload, StaffQueryParams, StaffResponse, UpdateStaffPayload } from "../types/staff-types"
 import { AxiosError } from "axios"
 
 
@@ -10,6 +10,17 @@ export const useGetStaff = (params: StaffQueryParams = { page: 1 }) => {
         queryFn: () => getstaff(params),
         staleTime: 3600,
         refetchOnWindowFocus: false,
+        placeholderData: keepPreviousData,
+    })
+}
+
+export const useGetStaffById = (id: string | number | null) => {
+    return useQuery<StaffDetailResponse, AxiosError<{ error: string }>>({
+        queryKey: ["staff", String(id)],
+        queryFn: () => getstaffById(id!),
+        enabled: Boolean(id),
+        refetchOnWindowFocus: false,
+        retry: false,
     })
 }
 

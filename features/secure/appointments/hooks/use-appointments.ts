@@ -10,7 +10,6 @@ export const useAppointments = (params: AppointmentQueryParams = { page: 1 }) =>
         queryKey: ["appoint", params],
         queryFn: () => getAppointments(params),
         placeholderData: keepPreviousData,
-        staleTime: 3600,
         refetchOnWindowFocus: false,
     })
 }
@@ -41,9 +40,10 @@ export const useUpdateStatus = () => {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: updateStatus,
-        onSuccess: ({ id }) => Promise.all([
+        onSuccess: (_data, { id }) => Promise.all([
             queryClient.invalidateQueries({ queryKey: ["appoint"] }),
             queryClient.invalidateQueries({ queryKey: ["patientdetil", id] }),
+            queryClient.invalidateQueries({ queryKey: ["doctime"] })
         ]),
     })
 }
@@ -55,16 +55,17 @@ export const useUpdateAppointment = () => {
         onSuccess: (_data, { id }) => Promise.all([
             queryClient.invalidateQueries({ queryKey: ["appoint"] }),
             queryClient.invalidateQueries({ queryKey: ["patientdetil", id] }),
+            queryClient.invalidateQueries({ queryKey: ["doctime"] })
         ]),
     });
 };
 
 
-export const useGetAppointmentsTime = ({ doctor_id, doc, date }: TimeSlotsData) => {
+export const useGetAppointmentsTime = ({ doctor_id, doc, date, appointment_id }: TimeSlotsData) => {
     const doctorKey = doctor_id ?? doc;
     return useQuery<TimeSlotsResponse, AxiosError>({
-        queryKey: ["doctime", doctorKey, date],
-        queryFn: () => getTimeSlots({ doctor_id, doc, date }),
+        queryKey: ["doctime", doctorKey, date, appointment_id ?? null],
+        queryFn: () => getTimeSlots({ doctor_id, doc, date, appointment_id }),
         refetchOnWindowFocus: false,
         enabled: Boolean(doctorKey && date)
     })

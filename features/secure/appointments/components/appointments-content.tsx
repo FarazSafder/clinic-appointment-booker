@@ -18,6 +18,7 @@ import { DateFilter } from "./date-filter";
 import { AppointmentsSkeleton } from "./appointments-skeleton";
 import { SearchFilter } from "@/shared/components/custom/search-filter";
 import { TableFooter } from "@/shared/components/custom/table-footer";
+import { RefreshCw } from "lucide-react";
 
 
 
@@ -37,7 +38,7 @@ export default function AppointmemntsTable() {
 
     const formattedDate = date ? format(date, "yyyy-MM-dd") : undefined;
 
-    const { data: newappointments, isLoading, error, isPlaceholderData } = useAppointments({
+    const { data: newappointments, isLoading, error, isPlaceholderData, isFetching, refetch } = useAppointments({
         page,
         limit: rowsperpage,
         status: status !== "All" ? status : undefined,
@@ -64,7 +65,19 @@ export default function AppointmemntsTable() {
         <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Appointments</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Appointments &nbsp;
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            disabled={isFetching}
+                            onClick={() => refetch()}
+                            aria-label="Refresh appointments"
+                            className="cursor-pointer"
+                        >
+                            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
+                        </Button>
+                    </h1>
                     <p className="text-sm text-slate-500">Manage clinic visits, scheduling, and status</p>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -122,14 +135,14 @@ export default function AppointmemntsTable() {
                                             <Button variant="ghost" className="h-auto p-0 font-normal bg-transparent hover:bg-transparent hover:text-current focus-visible:ring-0 focus-visible:ring-offset-0 cursor-pointer"
                                                 onClick={() => setSelectedId(app.id)}
                                             >
-                                                <div className="flex gap-2.5 left-0">
+                                                <div className="flex gap-2.5 left-0 justify-center">
                                                     <Avatar className={`size-9`}>
                                                         <AvatarImage src={`https://i.pravatar.cc/150?u=${app.id}`} />
                                                         <AvatarFallback></AvatarFallback>
                                                     </Avatar>
-                                                    <div className="flex flex-col gap-1.5 text-left">
+                                                    <div className="flex flex-col gap-1.5 text-left justify-center">
                                                         {app.patient_name}
-                                                        <span className="text-3 text-gray-500 text-left">{app.age} years</span>
+                                                        {/* <span className="text-3 text-gray-500 text-left">{app.age} years</span> */}
                                                     </div>
                                                 </div>
                                             </Button>

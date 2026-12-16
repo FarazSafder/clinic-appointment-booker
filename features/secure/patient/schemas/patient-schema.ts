@@ -54,21 +54,28 @@ export const patientFormSchema = z
             .string()
             .trim()
             .min(1, "Email is required")
-            .email("Enter a valid email address"),
+            .email("Enter a valid email address")
+            .toLowerCase(),
 
         address_line: z
             .string()
             .trim()
             .min(1, "Address line is required")
             .max(250, "Address must be under 250 characters"),
-        city: z.string().trim().min(1, "City is required"),
+        city: z.string().trim().min(2, "City name must be at least 2 characters").max(100, "City name must be 100 characters or fewer").regex(
+            /^[\p{L}\p{M}]+(?:[\s.'’-][\p{L}\p{M}]+)*$/u,
+            "Enter a valid city name"
+        ),
         state: z.string().trim().min(1, "Please select a state"),
         postal_code: z
             .string()
             .trim()
             .min(1, "Postal code is required")
             .max(20, "Enter a valid postal code"),
-        country: z.string().trim().min(1, "Country is required"),
+        country: z.string().trim().min(2, "Country name must be at least 2 characters").max(60, "Country name must be 60 characters or fewer").regex(
+            /^[\p{L}\p{M}]+(?:[\s.,'’()-]+[\p{L}\p{M}]+)*\)?$/u,
+            "Enter a valid country name"
+        ),
 
         marital_status: z.enum(MARITAL_STATUSES).optional(),
         deceased: z.boolean(),
