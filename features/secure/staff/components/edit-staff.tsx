@@ -118,7 +118,7 @@ export function EditStaff({ staff, onClose }: EditStaffProps) {
                 password: "",
                 roles: staff.roles ?? [],
             })
-            setShowPassword(false)
+            // setShowPassword(false)
         }
     }, [staff, reset])
 

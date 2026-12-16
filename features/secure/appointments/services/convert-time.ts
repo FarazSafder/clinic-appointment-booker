@@ -9,7 +9,10 @@ export function convertTo24Hour(timeStr: string): string {
     }
 
     const [time, modifier] = trimmed.split(/\s+/);
-    let [hours, minutes = '00'] = time.split(':');
+
+    // this add like this to remove the lint error
+    const [rawhours, minutes = '00'] = time.split(':');
+    let hours = rawhours
 
     if (hours === '12') {
         hours = '00';

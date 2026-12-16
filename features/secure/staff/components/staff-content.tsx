@@ -11,9 +11,8 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { cn } from "cn";
-import { MoreHorizontal, Pencil, Trash2, UserCheck, UserX } from "lucide-react";
+import { MoreHorizontal, Pencil, RefreshCw, Trash2, UserCheck, UserX } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { NewStaff } from "./new-staff";
 import { EditStaff } from "./edit-staff";
 import { StaffSkeleton } from "./staff-skeleton";
@@ -49,7 +48,7 @@ const getInitials = (member: Pick<StaffMember, "first_name" | "last_name">) =>
     `${member.first_name?.[0] ?? ""}${member.last_name?.[0] ?? ""}`.toUpperCase();
 
 export default function StaffContent() {
-    const router = useRouter();
+
     const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
     const [deletingStaff, setDeletingStaff] = useState<StaffMember | null>(null);
 
@@ -59,7 +58,7 @@ export default function StaffContent() {
     const [search, setSearch] = useState("");
     const [rowsperpage, setRowsperpage] = useState(10)
 
-    const { data: staff, isLoading, isError } = useGetStaff({
+    const { data: staff, isLoading, isError, isFetching, refetch } = useGetStaff({
         page,
         role: role !== "All" ? role : undefined,
         is_active: activeStatus === "active" ? "true" : activeStatus === "inactive" ? "false" : "all",
@@ -125,7 +124,20 @@ export default function StaffContent() {
         <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Staff
+                        &nbsp;
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            disabled={isFetching}
+                            onClick={() => refetch()}
+                            aria-label="Refresh appointments"
+                            className="cursor-pointer"
+                        >
+                            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
+                        </Button>
+                    </h1>
                     <p className="text-sm text-slate-500">Manage clinic staff members, roles, and access</p>
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -253,7 +265,7 @@ export default function StaffContent() {
                                                         >
                                                             {member.is_active ? (
                                                                 <>
-                                                                    <UserX className="h-4 w-4" />
+                                                                    <UserX className="h-4 w-4 text-destructive" />
                                                                     Deactivate
                                                                 </>
                                                             ) : (
@@ -263,7 +275,7 @@ export default function StaffContent() {
                                                                 </>
                                                             )}
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuSeparator />
+                                                        {/* <DropdownMenuSeparator />
                                                         <DropdownMenuItem
                                                             variant="destructive"
                                                             className="cursor-pointer"
@@ -272,7 +284,7 @@ export default function StaffContent() {
                                                         >
                                                             <Trash2 className="h-4 w-4" />
                                                             Delete
-                                                        </DropdownMenuItem>
+                                                        </DropdownMenuItem> */}
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </TableCell>

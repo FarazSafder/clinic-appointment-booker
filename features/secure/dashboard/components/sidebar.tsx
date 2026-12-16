@@ -67,8 +67,8 @@ export function AppSidebar() {
     const navUser = { ...user, avatar: `https://i.pravatar.cc/150?u=${user.id}` }
 
     return (
-        <Sidebar className="border-r border-slate-200/80 bg-white **:data-[sidebar=sidebar]:bg-white">
-            <SidebarHeader className="h-16 justify-center border-b border-slate-200/80 px-4 py-0">
+        <Sidebar collapsible="icon" className="border-r border-slate-200/80 bg-white **:data-[sidebar=sidebar]:bg-white">
+            <SidebarHeader className={cn("h-16 justify-center border-b border-slate-200/80 py-0", isCollapsed ? "px-1" : "px-4")}>
                 <div
                     className={cn(
                         "flex h-9 items-center",
@@ -76,12 +76,16 @@ export function AppSidebar() {
                     )}
                 >
                     <Link href="/appointments" className="flex items-center gap-2.5 overflow-hidden">
-                        <Image src="/logo.png" width={145} height={40} alt="logo" className="object-contain" />
+                        {isCollapsed ? (
+                            <Image src="/minilogo.png" width={40} height={40} alt="logo" className="object-contain" />
+                        ) : (
+                            <Image src="/logo.png" width={145} height={40} alt="logo" className="object-contain" />
+                        )}
                     </Link>
                 </div>
             </SidebarHeader>
 
-            <SidebarContent className="px-3 py-4 gap-5">
+            <SidebarContent className={cn("py-4 gap-5", isCollapsed ? "px-1.5" : "px-3")}>
                 {NAV_SECTIONS.map((section) => (
                     <SidebarGroup key={section.label} className="p-0">
                         <SidebarGroupLabel className="mb-1.5 h-auto px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
@@ -133,7 +137,7 @@ export function AppSidebar() {
                 ))}
             </SidebarContent>
 
-            <SidebarFooter className="border-t border-slate-200/80 p-3">
+            <SidebarFooter className={cn("border-t border-slate-200/80", isCollapsed ? "p-1.5" : "p-3")}>
                 <NavUser user={navUser} />
             </SidebarFooter>
         </Sidebar>

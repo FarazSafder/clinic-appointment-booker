@@ -10,7 +10,6 @@ export const useAppointments = (params: AppointmentQueryParams = { page: 1 }) =>
         queryKey: ["appoint", params],
         queryFn: () => getAppointments(params),
         placeholderData: keepPreviousData,
-        staleTime: 3600,
         refetchOnWindowFocus: false,
     })
 }

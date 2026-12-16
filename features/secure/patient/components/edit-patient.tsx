@@ -97,7 +97,7 @@ export function EditPatient({ patient, onClose }: EditPatientProps) {
                 deceased: Boolean(patient.deceased),
                 deceasedDateTime: patient.deceased ? toDateString(patient.deceased_datetime) : "",
             })
-            setStep(0)
+            // setStep(0)
         }
     }, [patient, reset])
 

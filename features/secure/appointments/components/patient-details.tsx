@@ -180,7 +180,7 @@ export default function PatientDetails({ id, onClose }: PatientDetailsProps) {
                     toast.success("Appointment updated successfully")
                     onClose()
                 },
-                onError: (error: any) => {
+                onError: (error) => {
                     const message =
                         error.response?.data?.error ||
                         error.message ||

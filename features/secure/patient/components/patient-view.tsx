@@ -243,11 +243,12 @@ export function PatientView({ id }: PatientViewProps) {
                                     </h2>
                                     <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                                         <dt className="text-slate-500">Phone</dt>
-                                        <dd className="font-medium text-slate-900">{patient.phone || "—"}</dd>
+                                        <dd className="font-medium text-slate-900"><a href={`tel:${patient.phone || "—"}`}>{patient.phone || "—"}</a></dd>
 
                                         <dt className="text-slate-500">Email</dt>
                                         <dd className="font-medium text-slate-900 break-all">
-                                            {patient.email || "—"}
+                                            <a href={`mailto:${patient.email || "—"}`}>{patient.email || "—"}</a>
+
                                         </dd>
 
                                         <dt className="text-slate-500">Address Line</dt>

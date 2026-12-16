@@ -47,7 +47,7 @@ export default function LoginForm() {
 
         if (!token) {
             hasVerifiedRef.current = false;
-            setIsRedirecting(false);
+            // setIsRedirecting(false);
             return;
         }
 

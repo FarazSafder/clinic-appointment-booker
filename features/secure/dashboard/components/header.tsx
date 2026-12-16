@@ -1,34 +1,36 @@
 'use client'
 
+import { SidebarTrigger } from "@/shared/components/ui/sidebar"
 import { Bell, ChevronDown, CircleHelp, Search, User } from "lucide-react"
 import { usePathname } from "next/navigation"
 
-const ROUTE_TITLES: Record<string, string> = {
-    "/appointments": "Appointments",
-    "/patient": "Patients",
-    "/staff": "Staff",
-}
+// const ROUTE_TITLES: Record<string, string> = {
+//     "/appointments": "Appointments",
+//     "/patient": "Patients",
+//     "/staff": "Staff",
+// }
 
 export function Header() {
-    const pathname = usePathname()
-    const currentTitle =
-        Object.entries(ROUTE_TITLES).find(
-            ([route]) => pathname === route || pathname.startsWith(`${route}/`)
-        )?.[1] ?? "Overview"
+    // const pathname = usePathname()
+    // const currentTitle =
+    //     Object.entries(ROUTE_TITLES).find(
+    //         ([route]) => pathname === route || pathname.startsWith(`${route}/`)
+    //     )?.[1] ?? "Overview"
 
     return (
         <header className="flex h-16 w-full shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-6">
+            <SidebarTrigger />
             {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-sm min-w-0">
+            {/* <div className="flex items-center gap-2 text-sm min-w-0 hidden!">
                 <span className="text-slate-500 font-medium">Clinic</span>
                 <span className="text-slate-300">/</span>
                 <span className="truncate font-semibold text-slate-900">
                     {currentTitle}
                 </span>
-            </div>
+            </div> */}
 
             {/* Center Search */}
-            <div className="hidden! sm:flex flex-1 justify-center max-w-md">
+            <div className="sm:flex flex-1 justify-center max-w-md hidden!">
                 <div className="relative flex w-full items-center">
                     <Search
                         className="pointer-events-none absolute left-3.5 size-4 text-slate-400"
