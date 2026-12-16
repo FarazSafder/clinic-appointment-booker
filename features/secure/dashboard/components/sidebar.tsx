@@ -23,6 +23,7 @@ import {
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { Suspense } from "react"
 import { useSelector } from "react-redux"
 import { RootState } from "@/store/store"
 import { NavUser } from "./nav-user"
@@ -55,13 +56,53 @@ const NAV_SECTIONS: NavSection[] = [
     },
 ]
 
-export function AppSidebar() {
+function SidebarNavItemContent({ item, active }: { item: NavItem; active: boolean }) {
+    const Icon = item.icon
+    return (
+        <SidebarMenuItem>
+            <SidebarMenuButton
+                render={<Link href={item.href} />}
+                isActive={active}
+                className={cn(
+                    "h-10 rounded-xl px-3 text-[14px] font-medium transition-colors",
+                    active
+                        ? "bg-[#2563eb]! text-white! hover:bg-[#1d4ed8]! shadow-xs"
+                        : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
+                )}
+            >
+                <Icon
+                    className={cn(
+                        "size-4.5 shrink-0",
+                        active ? "text-white" : "text-slate-500"
+                    )}
+                />
+                <span className="truncate">{item.label}</span>
+                {item.badge !== undefined && (
+                    <span
+                        className={cn(
+                            "ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none",
+                            active
+                                ? "bg-white/90 text-[#2563eb]"
+                                : "bg-slate-100 text-slate-600"
+                        )}
+                    >
+                        {item.badge}
+                    </span>
+                )}
+            </SidebarMenuButton>
+        </SidebarMenuItem>
+    )
+}
+
+function ActiveSidebarNavItem({ item }: { item: NavItem }) {
     const pathname = usePathname()
+    const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
+    return <SidebarNavItemContent item={item} active={active} />
+}
+
+export function AppSidebar() {
     const { state, isMobile } = useSidebar()
     const isCollapsed = state === "collapsed" && !isMobile
-
-    const isRouteActive = (href: string) =>
-        pathname === href || pathname.startsWith(`${href}/`)
 
     const user = useSelector((state: RootState) => state.user)
     const navUser = { ...user, avatar: `https://i.pravatar.cc/150?u=${user.id}` }
@@ -93,44 +134,14 @@ export function AppSidebar() {
                         </SidebarGroupLabel>
                         <SidebarGroupContent>
                             <SidebarMenu className="gap-1">
-                                {section.items.map((item) => {
-                                    const Icon = item.icon
-                                    const active = isRouteActive(item.href)
-                                    return (
-                                        <SidebarMenuItem key={item.href}>
-                                            <SidebarMenuButton
-                                                render={<Link href={item.href} />}
-                                                isActive={active}
-                                                className={cn(
-                                                    "h-10 rounded-xl px-3 text-[14px] font-medium transition-colors",
-                                                    active
-                                                        ? "bg-[#2563eb]! text-white! hover:bg-[#1d4ed8]! shadow-xs"
-                                                        : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
-                                                )}
-                                            >
-                                                <Icon
-                                                    className={cn(
-                                                        "size-4.5 shrink-0",
-                                                        active ? "text-white" : "text-slate-500"
-                                                    )}
-                                                />
-                                                <span className="truncate">{item.label}</span>
-                                                {item.badge !== undefined && (
-                                                    <span
-                                                        className={cn(
-                                                            "ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold leading-none",
-                                                            active
-                                                                ? "bg-white/90 text-[#2563eb]"
-                                                                : "bg-slate-100 text-slate-600"
-                                                        )}
-                                                    >
-                                                        {item.badge}
-                                                    </span>
-                                                )}
-                                            </SidebarMenuButton>
-                                        </SidebarMenuItem>
-                                    )
-                                })}
+                                {section.items.map((item) => (
+                                    <Suspense
+                                        key={item.href}
+                                        fallback={<SidebarNavItemContent item={item} active={false} />}
+                                    >
+                                        <ActiveSidebarNavItem item={item} />
+                                    </Suspense>
+                                ))}
                             </SidebarMenu>
                         </SidebarGroupContent>
                     </SidebarGroup>
